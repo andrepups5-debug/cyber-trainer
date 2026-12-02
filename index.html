@@ -357,7 +357,7 @@ const QUESTIONS = [
   },
   {
     theme: "phishing",
-    situation: "Ссылка из письма ведёт на страницу входа в банк. В адресной строке — bank-secure-login.ru. Нужно ввести логин и пароль.",
+    situation: "Пришло письмо от банка со ссылкой на вход в личный кабинет. Страница выглядит как настоящий сайт банка, в адресной строке написано bank-secure-login.ru, и система просит ввести логин и пароль.",
     options: [
       { text: "Ввести данные — страница же похожа на настоящую", correct: false, why: "Адрес — не сайт банка. Поддельные страницы копируют внешний вид, чтобы украсть логин и пароль." },
       { text: "Закрыть страницу и зайти в банк через официальное приложение", correct: true, why: "Настоящий вход — только через официальный адрес или приложение, а не по ссылке из письма." },
@@ -427,7 +427,7 @@ const QUESTIONS = [
   },
   {
     theme: "phishing",
-    situation: "Звонит «служба поддержки банка» и просит установить приложение для «защиты телефона», прислав ссылку на установку.",
+    situation: "Звонит «сотрудник службы поддержки банка»: говорит, что зафиксировал подозрительную операцию, и, чтобы защитить счёт, просит установить приложение для «защиты телефона» — отправляет ссылку на скачивание.",
     options: [
       { text: "Установить — человек же помогает", correct: false, why: "Программа удалённого доступа отдаст мошеннику весь экран и доступ к банковским приложениям." },
       { text: "Отказаться и положить трубку — банк не просит ставить такие программы", correct: true, why: "Настоящий банк никогда не просит ставить программы удалённого доступа. Это доступ ко всему телефону." },
@@ -992,6 +992,43 @@ function saveBest(n) {
   try { if (n > readBest()) localStorage.setItem(KEY, String(n)); } catch {}
 }
 
+const SKEY = "cyberdose-session";
+
+function saveSession() {
+  try {
+    localStorage.setItem(SKEY, JSON.stringify({
+      selected: state.selected,
+      count: state.count,
+      started: state.started,
+      idx: state.idx,
+      answers: state.answers,
+      locked: state.locked,
+      qIndices: state.questions.map((q) => QUESTIONS.indexOf(q)),
+      options: state.locked ? state.options : null,
+    }));
+  } catch {}
+}
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SKEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (!s) return;
+    if (Array.isArray(s.selected)) state.selected = s.selected;
+    if (s.count) state.count = Number(s.count) || 15;
+    if (s.started) {
+      state.started = true;
+      state.idx = Number(s.idx) || 0;
+      state.answers = Array.isArray(s.answers) ? s.answers : [];
+      state.locked = !!s.locked;
+      state.questions = (Array.isArray(s.qIndices) ? s.qIndices : []).map((i) => QUESTIONS[i]).filter(Boolean);
+      if (!state.questions.length) { state.started = false; return; }
+      if (state.locked && Array.isArray(s.options)) state.options = s.options;
+    }
+  } catch {}
+}
+
 function app() { return document.getElementById("app"); }
 
 function render() {
@@ -1032,12 +1069,14 @@ function renderStart() {
   qc.addEventListener("change", () => {
     const poolSize = state.selected.length * 15;
     state.count = Math.min(Math.max(1, Number(qc.value) || 1), poolSize);
+    saveSession();
     renderStart();
   });
   document.getElementById("start").addEventListener("click", () => {
     if (!state.selected.length) return;
     state.questions = buildQuestions();
     state.started = true; state.idx = 0; state.answers = []; state.locked = false;
+    saveSession();
     render();
     window.scrollTo({ top: 0, behavior: "auto" });
   });
@@ -1046,13 +1085,14 @@ function renderStart() {
 function toggleTheme(key) {
   const i = state.selected.indexOf(key);
   if (i >= 0) state.selected.splice(i, 1); else state.selected.push(key);
+  saveSession();
   renderStart();
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 function renderQuestion() {
   const q = state.questions[state.idx];
-  state.options = shuffle(q.options);
+  if (!state.locked) state.options = shuffle(q.options);
   const n = state.idx + 1;
   const total = state.questions.length;
   const pct = Math.round(((n - 1) / total) * 100);
@@ -1074,6 +1114,14 @@ function renderQuestion() {
     </div>
   `;
   document.querySelectorAll(".option").forEach((btn) => btn.addEventListener("click", () => pick(Number(btn.dataset.i))));
+  if (state.locked) {
+    document.querySelectorAll(".option").forEach((btn) => {
+      const idx = Number(btn.dataset.i);
+      if (state.options[idx].correct) btn.classList.add("is-correct");
+      else btn.classList.add("is-wrong");
+    });
+    revealFeedback(q);
+  }
 }
 
 function pick(i) {
@@ -1088,6 +1136,7 @@ function pick(i) {
     if (state.options[idx].correct) btn.classList.add("is-correct");
     else if (idx === i) btn.classList.add("is-wrong");
   });
+  saveSession();
   revealFeedback(q);
 }
 
@@ -1104,7 +1153,7 @@ function revealFeedback(q) {
     <div class="next-row"><button class="btn" id="next">${last ? "К результату" : "Дальше →"}</button></div>
   `;
   document.getElementById("next").addEventListener("click", () => {
-    state.idx += 1; state.locked = false; render();
+    state.idx += 1; state.locked = false; saveSession(); render();
     window.scrollTo({ top: 0, behavior: "auto" });
   });
 }
@@ -1167,14 +1216,17 @@ function renderResult() {
   document.getElementById("restart").addEventListener("click", () => {
     state.started = true; state.idx = 0; state.answers = []; state.locked = false;
     state.questions = buildQuestions();
+    saveSession();
     render(); window.scrollTo({ top: 0, behavior: "auto" });
   });
   document.getElementById("reselect").addEventListener("click", () => {
     state.started = false; state.idx = 0; state.answers = []; state.locked = false;
+    saveSession();
     render(); window.scrollTo({ top: 0, behavior: "auto" });
   });
 }
 
+loadSession();
 render();
 
 </script>
