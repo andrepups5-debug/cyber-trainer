@@ -12,6 +12,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0; min-height: 100vh;
+  border-top: 4px solid #ff2e3f;
   background: #07090d; color: #e4e8ee;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
@@ -20,15 +21,11 @@ body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background: linear-gradient(180deg, #0a0e15 0%, #07090d 100%);
 }
-body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgba(255,255,255,0.028) 0 1px, transparent 1px 3px);
-}
 .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
 .card {
   position: relative;
   background: #0d1219;
-  border: 1px solid #232c3a; border-left: 3px solid #ff2e3f;
+  border: 1px solid #232c3a; border-top: 3px solid #ff2e3f;
   padding: 32px 28px;
 }
 .card::before, .card::after { content: ""; position: absolute; width: 18px; height: 18px; opacity: .75; pointer-events: none; }
@@ -38,19 +35,19 @@ body::after {
 .small { font-size: 14px; }
 .logo {
   display: inline-flex; align-items: center; gap: 10px;
-  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
   color: #ff2e3f;
 }
 .logo__mark { flex: 0 0 auto; color: #ff2e3f; }
-h1 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 32px; line-height: 1.15; margin: 18px 0 10px; letter-spacing: -.01em; }
-h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 21px; margin: 0 0 10px; }
+h1 { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 32px; line-height: 1.15; margin: 18px 0 10px; letter-spacing: -.01em; }
+h2 { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 21px; margin: 0 0 10px; }
 .lead { font-size: 17px; color: #93a0b0; max-width: 52ch; margin: 0 0 26px; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 14px 22px; border: 1px solid #ff2e3f;
   background: #ff2e3f; color: #07090d;
-  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 15px;
   cursor: pointer; transition: background .16s ease, box-shadow .16s ease, transform .16s ease;
 }
@@ -62,7 +59,7 @@ h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size
 .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
 .rules { display: grid; gap: 10px; margin: 0 0 24px; padding: 0; list-style: none; }
 .rules li { display: flex; gap: 12px; align-items: flex-start; color: #93a0b0; }
-.rules b { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; color: #ff2e3f; font-weight: 700; }
+.rules b { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #ff2e3f; font-weight: 700; }
 .themesel { display: grid; gap: 10px; margin: 22px 0 26px; }
 .theme-toggle {
   display: flex; align-items: center; gap: 12px; width: 100%;
@@ -75,22 +72,22 @@ h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size
 .theme-toggle svg { width: 18px; height: 18px; color: #93a0b0; flex: 0 0 auto; }
 .theme-toggle.on svg { color: #ff2e3f; }
 .theme-toggle__name { flex: 1 1 auto; font-weight: 600; }
-.theme-toggle__state { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; color: #93a0b0; }
+.theme-toggle__state { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; color: #93a0b0; }
 .theme-toggle.on .theme-toggle__state { color: #ff2e3f; }
 .progress { position: sticky; top: 0; z-index: 5; background: #07090d; padding: 14px 0; }
-.progress__row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; color: #93a0b0; }
+.progress__row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; color: #93a0b0; }
 .progress__row b { color: #e4e8ee; }
 .bar { height: 8px; background: #1a212c; overflow: hidden; }
 .bar > span { display: block; height: 100%; width: 0; background: #ff2e3f; transition: width .35s ease; }
 .theme-tag {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
   color: #ff2e3f; background: rgba(255,46,63,0.10); border: 1px solid rgba(255,46,63,0.28);
   padding: 5px 10px; margin-bottom: 14px;
 }
 .theme-tag svg { width: 15px; height: 15px; }
-.situation { font-size: 18px; line-height: 1.5; margin: 0 0 24px; padding: 16px 18px; background: #0a0e14; border: 1px solid #232c3a; border-left: 3px solid #ff2e3f; }
+.situation { font-size: 18px; line-height: 1.5; margin: 0 0 24px; padding: 16px 18px; background: #0a0e14; border: 1px solid #232c3a; border-top: 3px solid #ff2e3f; }
 .options { display: grid; gap: 10px; }
 .option {
   display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
@@ -99,16 +96,16 @@ h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size
 }
 .option:hover:not(:disabled) { border-color: #ff2e3f; background: #111722; }
 .option:focus-visible { outline: 2px solid #e4e8ee; outline-offset: 2px; }
-.option__key { flex: 0 0 auto; min-width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #232c3a; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; font-weight: 700; color: #93a0b0; }
+.option__key { flex: 0 0 auto; min-width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #232c3a; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700; color: #93a0b0; }
 .option.is-correct { border-color: #2fd98d; background: rgba(47,217,141,0.10); }
 .option.is-correct .option__key { border-color: #2fd98d; color: #2fd98d; }
 .option.is-wrong { border-color: #ff2e3f; background: rgba(255,46,63,0.12); }
 .option.is-wrong .option__key { border-color: #ff2e3f; color: #ff2e3f; }
 .option:disabled { cursor: default; }
-.feedback { margin-top: 18px; padding: 16px 18px; border: 1px solid #232c3a; border-left: 3px solid #ff2e3f; background: #0a0e14; animation: rise .24s ease both; }
-.feedback.ok { border-left-color: #2fd98d; }
-.feedback.no { border-left-color: #ff2e3f; }
-.feedback__head { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-weight: 700; margin-bottom: 4px; }
+.feedback { margin-top: 18px; padding: 16px 18px; border: 1px solid #232c3a; border-top: 3px solid #ff2e3f; background: #0a0e14; animation: rise .24s ease both; }
+.feedback.ok { border-top-color: #2fd98d; }
+.feedback.no { border-top-color: #ff2e3f; }
+.feedback__head { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 700; margin-bottom: 4px; }
 .feedback.ok .feedback__head { color: #2fd98d; }
 .feedback.no .feedback__head { color: #ff2e3f; }
 .feedback__why { color: #e4e8ee; }
@@ -124,12 +121,12 @@ h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size
 .gauge__val.ok { stroke: #ffb020; }
 .gauge__val.mid { stroke: #ffb020; }
 .gauge__val.bad { stroke: #ff2e3f; }
-.gauge__num { position: absolute; inset: 0; display: grid; place-items: center; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 44px; font-weight: 800; }
-.grade { display: inline-block; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-weight: 700; letter-spacing: .06em; padding: 8px 16px; border: 1px solid rgba(255,46,63,0.4); background: rgba(255,46,63,0.10); color: #ff2e3f; margin-top: 10px; }
+.gauge__num { position: absolute; inset: 0; display: grid; place-items: center; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 44px; font-weight: 800; }
+.grade { display: inline-block; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 700; letter-spacing: .06em; padding: 8px 16px; border: 1px solid rgba(255,46,63,0.4); background: rgba(255,46,63,0.10); color: #ff2e3f; margin-top: 10px; }
 .themes { display: grid; gap: 14px; margin: 24px 0; }
 .theme-row { display: grid; gap: 6px; }
 .theme-row__head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-.theme-row__head span:last-child { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; color: #93a0b0; }
+.theme-row__head span:last-child { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #93a0b0; }
 .theme-row svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 7px; }
 .theme-row .bar { height: 10px; }
 .theme-row .bar > span { background: #2fd98d; }
@@ -138,7 +135,7 @@ h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size
 .advice { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .advice li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: #0a0e14; border: 1px solid #232c3a; }
 .advice b { color: #e4e8ee; }
-.advice .n { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; background: #ff2e3f; color: #07090d; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; font-weight: 700; }
+.advice .n { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; background: #ff2e3f; color: #07090d; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700; }
 .result-actions { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
 .best { text-align: center; margin-top: 16px; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -166,8 +163,8 @@ h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size
 }
 
   .countrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 22px; }
-  .countrow label { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #93a0b0; }
-  .countrow input { width: 96px; padding: 10px 12px; background: #0d1219; border: 1px solid #232c3a; color: #e4e8ee; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 16px; font-weight: 700; }
+  .countrow label { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #93a0b0; }
+  .countrow input { width: 96px; padding: 10px 12px; background: #0d1219; border: 1px solid #232c3a; color: #e4e8ee; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 16px; font-weight: 700; }
   .countrow input:focus { outline: none; border-color: #ff2e3f; }
   .countrow__hint { font-size: 13px; color: #93a0b0; }
   .privacy { margin: 14px 0 0; font-size: 13px; color: #93a0b0; }
@@ -1013,7 +1010,7 @@ function renderStart() {
   const selCount = state.selected.length;
   app().innerHTML = `
     <div class="card screen">
-      <span class="logo"><svg class="logo__mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"><path d="M12 2.8l7.5 2.7v5.6c0 4.7-3.2 8.1-7.5 9.4-4.3-1.3-7.5-4.7-7.5-9.4V5.5z" fill="currentColor"/><path d="M8.9 12.2l2.2 2.2 4.1-4.3" stroke="#07090d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>КиберДозор</span>
+      <span class="logo"><svg class="logo__mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M3 15.5h18" stroke="#07090d" stroke-width="4"/></svg>КиберДозор</span>
       <h1>Тренажёр<br>кибергигиены</h1>
       <p class="lead">15 ситуаций в 5 темах. Отметь нужные темы — и тренируй распознавание угроз с мгновенным разбором.</p>
       <ul class="rules">
