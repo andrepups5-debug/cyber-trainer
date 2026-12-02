@@ -162,6 +162,16 @@ h2 { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 2
   .countrow input:focus { outline: none; border-color: #ff2e3f; }
   .countrow__hint { font-size: 13px; color: #93a0b0; }
   .privacy { margin: 14px 0 0; font-size: 13px; color: #93a0b0; }
+  .modesel { display: flex; gap: 8px; margin: 16px 0 20px; }
+  .mode-toggle { flex: 1; padding: 11px 14px; background: #0d1219; border: 1px solid #232c3a; color: #e4e8ee; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+  .mode-toggle.on { border-color: #ff2e3f; background: rgba(255,46,63,0.10); color: #ff2e3f; }
+  .review { display: grid; gap: 10px; margin: 20px 0; }
+  .review__item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #232c3a; background: #0a0e14; }
+  .review__mark { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-size: 13px; }
+  .review__mark.ok { background: rgba(47,217,141,0.15); color: #2fd98d; }
+  .review__mark.bad { background: rgba(255,46,63,0.15); color: #ff2e3f; }
+  .review__q { font-size: 14px; color: #e4e8ee; }
+  .review__a { font-size: 13px; color: #93a0b0; margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -964,6 +974,7 @@ let state = {
   locked: false,
   selected: Object.keys(THEMES),
   count: 15,
+  mode: "train",
   questions: QUESTIONS,
 };
 
@@ -999,6 +1010,7 @@ function saveSession() {
     localStorage.setItem(SKEY, JSON.stringify({
       selected: state.selected,
       count: state.count,
+      mode: state.mode,
       started: state.started,
       idx: state.idx,
       answers: state.answers,
@@ -1017,6 +1029,7 @@ function loadSession() {
     if (!s) return;
     if (Array.isArray(s.selected)) state.selected = s.selected;
     if (s.count) state.count = Number(s.count) || 15;
+    if (s.mode) state.mode = s.mode;
     if (s.started) {
       state.started = true;
       state.idx = Number(s.idx) || 0;
@@ -1060,11 +1073,16 @@ function renderStart() {
         <input type="number" id="qcount" min="1" step="1" value="${state.count}">
         <span class="countrow__hint">доступно ${selCount * 15}</span>
       </div>
+      <div class="modesel">
+        <button type="button" class="mode-toggle ${state.mode === "train" ? "on" : ""}" data-mode="train">Тренировка</button>
+        <button type="button" class="mode-toggle ${state.mode === "exam" ? "on" : ""}" data-mode="exam">Экзамен</button>
+      </div>
       <button class="btn" id="start" ${selCount ? "" : "disabled"}>Начать · ${Math.min(state.count, selCount * 15)} вопросов</button>
       <p class="privacy">Все данные остаются в браузере (localStorage) — на сервер ничего не отправляется.</p>
     </div>
   `;
   document.querySelectorAll(".theme-toggle").forEach((b) => b.addEventListener("click", () => toggleTheme(b.dataset.theme)));
+  document.querySelectorAll(".mode-toggle").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   const qc = document.getElementById("qcount");
   qc.addEventListener("change", () => {
     const poolSize = state.selected.length * 15;
@@ -1088,6 +1106,12 @@ function toggleTheme(key) {
   saveSession();
   renderStart();
   window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function setMode(m) {
+  state.mode = m === "exam" ? "exam" : "train";
+  saveSession();
+  renderStart();
 }
 
 function renderQuestion() {
@@ -1126,10 +1150,17 @@ function renderQuestion() {
 
 function pick(i) {
   if (state.locked) return;
-  state.locked = true;
   const q = state.questions[state.idx];
   const chosen = state.options[i];
-  state.answers.push({ theme: q.theme, correct: !!chosen.correct });
+  state.answers.push({ theme: q.theme, correct: !!chosen.correct, qIndex: state.idx, chosen: chosen.text });
+  if (state.mode === "exam") {
+    state.idx += 1;
+    saveSession();
+    render();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+  state.locked = true;
   document.querySelectorAll(".option").forEach((btn) => {
     btn.disabled = true;
     const idx = Number(btn.dataset.i);
@@ -1182,7 +1213,7 @@ function renderResult() {
         <div class="gauge">
           <svg class="gauge__ring" viewBox="0 0 120 120" width="180" height="180" aria-hidden="true">
             <circle class="gauge__track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
-            <circle class="gauge__val ${ringClass}" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${(ringC * (1 - pct / 100)).toFixed(1)}"/>
+            <circle class="gauge__val ${ringClass}" id="ring" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringC.toFixed(1)}"/>
           </svg>
           <div class="gauge__num">${pct}%</div>
         </div>
@@ -1205,8 +1236,23 @@ function renderResult() {
       <ul class="advice">
         ${advice.map((a, i) => `<li><span class="n">${i + 1}</span><span><b>${a.t ? THEMES[a.t] : "Общий совет"}:</b> ${esc(a.text)}</span></li>`).join("")}
       </ul>
+      <h2>Разбор ответов</h2>
+      <div class="review">
+        ${state.answers.map((a, i) => {
+          const rq = state.questions[a.qIndex];
+          const correctText = rq.options.find((o) => o.correct).text;
+          return `<div class="review__item">
+            <span class="review__mark ${a.correct ? "ok" : "bad"}">${a.correct ? "✓" : "✕"}</span>
+            <div>
+              <div class="review__q">${i + 1}. ${esc(rq.situation)}</div>
+              <div class="review__a">${a.correct ? "Ответ верный." : "Твой ответ: " + esc(a.chosen) + ". Верно: " + esc(correctText)}</div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
       <div class="result-actions">
         <button class="btn" id="restart">Пройти заново</button>
+        ${correct < total ? `<button class="btn btn--ghost" id="retryWrong">Повторить ошибки</button>` : ""}
         <button class="btn btn--ghost" id="reselect">Сменить темы</button>
         <button class="btn btn--ghost" onclick="window.print()">Печать</button>
       </div>
@@ -1224,6 +1270,19 @@ function renderResult() {
     saveSession();
     render(); window.scrollTo({ top: 0, behavior: "auto" });
   });
+  const retry = document.getElementById("retryWrong");
+  if (retry) retry.addEventListener("click", () => {
+    const wrong = state.answers.filter((a) => !a.correct).map((a) => state.questions[a.qIndex]);
+    state.questions = shuffle(wrong);
+    state.started = true; state.idx = 0; state.answers = []; state.locked = false;
+    saveSession();
+    render(); window.scrollTo({ top: 0, behavior: "auto" });
+  });
+  const ring = document.getElementById("ring");
+  if (ring && ring.style) {
+    const target = (ringC * (1 - pct / 100)).toFixed(1);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = target; }));
+  }
 }
 
 loadSession();
