@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090d">
+<title>КиберДозор — тренажёр кибергигиены</title>
+<meta name="description" content="Короткий тренажёр кибергигиены в стиле Netwatch: 15 ситуаций, 5 тем, мгновенный разбор.">
+<style>
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh;
+  background: #07090d; color: #e4e8ee;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(70rem 40rem at 50% -12%, rgba(255,46,63,0.10), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 110%, rgba(255,46,63,0.06), transparent 60%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,0.028) 0 1px, transparent 1px 3px);
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+.card {
+  position: relative;
+  background: linear-gradient(180deg, #111722, #0d1219);
+  border: 1px solid #232c3a; border-left: 3px solid #ff2e3f;
+  padding: 32px 28px;
+}
+.card::before, .card::after { content: ""; position: absolute; width: 18px; height: 18px; opacity: .75; pointer-events: none; }
+.card::before { top: 8px; right: 8px; border-top: 2px solid #ff2e3f; border-right: 2px solid #ff2e3f; }
+.card::after { bottom: 8px; left: 8px; border-bottom: 2px solid #ff2e3f; border-left: 2px solid #ff2e3f; }
+.muted { color: #93a0b0; }
+.small { font-size: 14px; }
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: #ff2e3f;
+}
+.logo__mark { flex: 0 0 auto; color: #ff2e3f; }
+h1 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 32px; line-height: 1.15; margin: 18px 0 10px; letter-spacing: -.01em; }
+h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 21px; margin: 0 0 10px; }
+.lead { font-size: 17px; color: #93a0b0; max-width: 52ch; margin: 0 0 26px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 22px; border: 1px solid #ff2e3f;
+  background: #ff2e3f; color: #07090d;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 15px;
+  cursor: pointer; transition: background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.btn:hover { background: #ff5566; box-shadow: 0 0 24px rgba(255,46,63,0.35); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:focus-visible { outline: 2px solid #e4e8ee; outline-offset: 2px; }
+.btn--ghost { background: transparent; color: #e4e8ee; border-color: #232c3a; }
+.btn--ghost:hover { background: rgba(255,46,63,0.08); border-color: #ff2e3f; color: #ff2e3f; box-shadow: none; }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+.rules { display: grid; gap: 10px; margin: 0 0 24px; padding: 0; list-style: none; }
+.rules li { display: flex; gap: 12px; align-items: flex-start; color: #93a0b0; }
+.rules b { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; color: #ff2e3f; font-weight: 700; }
+.themesel { display: grid; gap: 10px; margin: 22px 0 26px; }
+.theme-toggle {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  text-align: left; padding: 13px 16px;
+  background: #0d1219; border: 1px solid #232c3a; color: #e4e8ee;
+  font: inherit; cursor: pointer; transition: border-color .16s ease, background .16s ease;
+}
+.theme-toggle:hover { border-color: #ff2e3f; }
+.theme-toggle.on { border-color: #ff2e3f; background: rgba(255,46,63,0.10); }
+.theme-toggle svg { width: 18px; height: 18px; color: #93a0b0; flex: 0 0 auto; }
+.theme-toggle.on svg { color: #ff2e3f; }
+.theme-toggle__name { flex: 1 1 auto; font-weight: 600; }
+.theme-toggle__state { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; color: #93a0b0; }
+.theme-toggle.on .theme-toggle__state { color: #ff2e3f; }
+.progress { position: sticky; top: 0; z-index: 5; background: #07090d; padding: 14px 0; }
+.progress__row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; color: #93a0b0; }
+.progress__row b { color: #e4e8ee; }
+.bar { height: 8px; background: #1a212c; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: #ff2e3f; transition: width .35s ease; }
+.theme-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: #ff2e3f; background: rgba(255,46,63,0.10); border: 1px solid rgba(255,46,63,0.28);
+  padding: 5px 10px; margin-bottom: 14px;
+}
+.theme-tag svg { width: 15px; height: 15px; }
+.situation { font-size: 18px; line-height: 1.5; margin: 0 0 24px; padding: 16px 18px; background: #0a0e14; border: 1px solid #232c3a; border-left: 3px solid #ff2e3f; }
+.options { display: grid; gap: 10px; }
+.option {
+  display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+  padding: 15px 16px; border: 1px solid #232c3a; background: #0d1219; color: #e4e8ee;
+  font: inherit; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.option:hover:not(:disabled) { border-color: #ff2e3f; background: #111722; }
+.option:focus-visible { outline: 2px solid #e4e8ee; outline-offset: 2px; }
+.option__key { flex: 0 0 auto; min-width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #232c3a; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; font-weight: 700; color: #93a0b0; }
+.option.is-correct { border-color: #2fd98d; background: rgba(47,217,141,0.10); }
+.option.is-correct .option__key { border-color: #2fd98d; color: #2fd98d; }
+.option.is-wrong { border-color: #ff2e3f; background: rgba(255,46,63,0.12); }
+.option.is-wrong .option__key { border-color: #ff2e3f; color: #ff2e3f; }
+.option:disabled { cursor: default; }
+.feedback { margin-top: 18px; padding: 16px 18px; border: 1px solid #232c3a; border-left: 3px solid #ff2e3f; background: #0a0e14; animation: rise .24s ease both; }
+.feedback.ok { border-left-color: #2fd98d; }
+.feedback.no { border-left-color: #ff2e3f; }
+.feedback__head { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-weight: 700; margin-bottom: 4px; }
+.feedback.ok .feedback__head { color: #2fd98d; }
+.feedback.no .feedback__head { color: #ff2e3f; }
+.feedback__why { color: #e4e8ee; }
+.feedback__tip { margin-top: 10px; color: #93a0b0; }
+.feedback__tip b { color: #e4e8ee; }
+.next-row { display: flex; justify-content: flex-end; margin-top: 20px; }
+.result-head { text-align: center; margin-bottom: 26px; }
+.gauge { position: relative; width: 180px; height: 180px; margin: 8px auto 4px; }
+.gauge__ring { transform: rotate(-90deg); }
+.gauge__track { stroke: #1a212c; }
+.gauge__val { transition: stroke-dashoffset .6s ease; }
+.gauge__val.good { stroke: #2fd98d; }
+.gauge__val.ok { stroke: #ffb020; }
+.gauge__val.mid { stroke: #ffb020; }
+.gauge__val.bad { stroke: #ff2e3f; }
+.gauge__num { position: absolute; inset: 0; display: grid; place-items: center; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 44px; font-weight: 800; }
+.grade { display: inline-block; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-weight: 700; letter-spacing: .06em; padding: 8px 16px; border: 1px solid rgba(255,46,63,0.4); background: rgba(255,46,63,0.10); color: #ff2e3f; margin-top: 10px; }
+.themes { display: grid; gap: 14px; margin: 24px 0; }
+.theme-row { display: grid; gap: 6px; }
+.theme-row__head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.theme-row__head span:last-child { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; color: #93a0b0; }
+.theme-row svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 7px; }
+.theme-row .bar { height: 10px; }
+.theme-row .bar > span { background: #2fd98d; }
+.theme-row.weak .bar > span { background: #ff2e3f; }
+.theme-row.mid .bar > span { background: #ffb020; }
+.advice { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.advice li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: #0a0e14; border: 1px solid #232c3a; }
+.advice b { color: #e4e8ee; }
+.advice .n { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; background: #ff2e3f; color: #07090d; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; font-weight: 700; }
+.result-actions { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+.best { text-align: center; margin-top: 16px; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.screen { animation: rise .24s ease both; }
+.option { animation: rise .3s ease both; }
+.option:nth-child(1) { animation-delay: .03s; }
+.option:nth-child(2) { animation-delay: .07s; }
+.option:nth-child(3) { animation-delay: .11s; }
+.option:nth-child(4) { animation-delay: .15s; }
+.theme-row { animation: rise .3s ease both; }
+.theme-row:nth-child(2) { animation-delay: .05s; }
+.theme-row:nth-child(3) { animation-delay: .1s; }
+.theme-row:nth-child(4) { animation-delay: .15s; }
+.theme-row:nth-child(5) { animation-delay: .2s; }
+@media (max-width: 520px) {
+  .wrap { padding: 24px 14px 48px; }
+  .card { padding: 24px 18px; }
+  h1 { font-size: 26px; }
+  .gauge { width: 150px; height: 150px; }
+  .gauge__num { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+  .countrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 22px; }
+  .countrow label { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #93a0b0; }
+  .countrow input { width: 96px; padding: 10px 12px; background: #0d1219; border: 1px solid #232c3a; color: #e4e8ee; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 16px; font-weight: 700; }
+  .countrow input:focus { outline: none; border-color: #ff2e3f; }
+  .countrow__hint { font-size: 13px; color: #93a0b0; }
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+"use strict";
+
+const THEMES = {
+  phishing:  "Фишинг и ссылки",
+  social:    "Социнженерия",
+  password:  "Пароли и 2FA",
+  device:    "Устройства и сети",
+  footprint: "Цифровой след",
+};
+
+const ADVICE = {
+  phishing:  "Не переходи по ссылкам из писем и СМС — открывай приложение или сайт через поиск. Домен проверяй до точки, а не после неё.",
+  social:    "Никогда не называй коды из СМС и не переводи деньги, пока не проверишь просьбу звонком на известный номер.",
+  password:  "Уникальный длинный пароль на каждый сервис + приложение-аутентификатор. Слабые пароли — самая частая дыра.",
+  device:    "Не подключай чужие носители и не входи в важные аккаунты через открытый Wi-Fi. Заряжайся только через «свой» адаптер.",
+  footprint: "Убирай геометки и проверяй настройки приватности. То, что попало в сеть, удаляется с трудом.",
+};
+
+const QUESTIONS = [
+  // Фишинг
+  {
+    theme: "phishing",
+    situation: "На почту пришло письмо: «Ваш аккаунт заблокирован из-за подозрительной активности. Подтвердите данные по ссылке в течение 2 часов, иначе удалим». Ссылка ведёт на bank-mir.ru-login.xyz.",
+    options: [
+      { text: "Срочно перейти по ссылке и ввести данные, пока не поздно", correct: false, why: "Ссылка ведёт не на сайт банка, а на поддельный домен с похожим именем. Срочность — приём, чтобы ты не думал." },
+      { text: "Не переходить. Открыть приложение банка и проверить, есть ли проблема", correct: true, why: "Настоящий банк никогда не просит «подтвердить данные по ссылке из письма». Проверка в официальном приложении — единственный безопасный путь." },
+      { text: "Переслать письмо другу, чтобы он подсказал", correct: false, why: "Так ты раздаёшь подозрительную ссылку дальше. Другу тоже ничего не будет понятно — а кликнуть он может." },
+    ],
+    tip: "Проверяй домен справа налево: главное — что стоит перед .ru/.com, а не в начале.",
+  },
+  {
+    theme: "phishing",
+    situation: "СМС: «Ваша посылка задержана, доплатите 199 ₽ по ссылке, иначе вернём отправителю». Ты недавно правда что-то заказывал.",
+    options: [
+      { text: "Оплатить по ссылке, чтобы посылка не вернулась", correct: false, why: "Ссылка из СМС ведёт на фальшивую платёжную страницу — деньги уйдут, а посылки там не было." },
+      { text: "Проигнорировать и проверить статус заказа в приложении магазина", correct: true, why: "Статус заказа всегда видно в официальном приложении. Настоящие службы доставки не требуют доплаты через СМС-ссылку." },
+      { text: "Ответить на СМС и спросить, что за посылка", correct: false, why: "Ответ лишь подтверждает, что номер живой — дальше тебе будет приходить больше мошенничества." },
+    ],
+    tip: "Любая неожиданная «доплата» — повод не кликать, а зайти в приложение и проверить.",
+  },
+  {
+    theme: "phishing",
+    situation: "В мессенджере пришло сообщение: «Вы выиграли в лотерею, заберите приз — введите данные карты для зачисления. Акция только сегодня!»",
+    options: [
+      { text: "Ввести данные — приз же стоит того", correct: false, why: "Это классический развод: «выиграл то, в чём не участвовал». Данные карты уйдут мошенникам." },
+      { text: "Удалить сообщение и заблокировать отправителя", correct: true, why: "Честные розыгрыши не просят данные карты «для зачисления». Ограничение по времени — давление, чтобы ты не успел подумать." },
+      { text: "Спросить у отправителя, точно ли приз мой", correct: false, why: "Отправитель — мошенник, он подтвердит что угодно. Вступать в переписку бессмысленно и небезопасно." },
+    ],
+    tip: "Если тебя торопят и обещают «приз» — это почти всегда ловушка.",
+  },
+
+  // Социнженерия
+  {
+    theme: "social",
+    situation: "Звонит «сотрудник банка»: «Зафиксирована попытка перевода. Чтобы заблокировать, назовите код из СМС, который сейчас придёт».",
+    options: [
+      { text: "Назвать код — человек же из банка", correct: false, why: "Код из СМС — это подтверждение входа или перевода. Звонящий сам его инициировал: назовёшь — отдашь деньги." },
+      { text: "Ничего не называть, положить трубку и перезвонить в банк по номеру с карты", correct: true, why: "Банк никогда не просит коды. Перезвон по официальному номеру — способ проверить, была ли вообще операция." },
+      { text: "Назвать только половину кода", correct: false, why: "Даже часть кода может помочь подобрать или подтвердить операцию. Коды не называются целиком и частями." },
+    ],
+    tip: "Код из СМС — как ключ от квартиры: его не передают никому, даже «сотрудникам».",
+  },
+  {
+    theme: "social",
+    situation: "Сообщение от близкого человека: «Привет, я в беде, телефон разбился, скинь 5000 на этот номер, потом всё верну».",
+    options: [
+      { text: "Сразу перевести — человек же в беде", correct: false, why: "Аккаунт могли взломать и писать от его имени. Перевод уйдёт мошеннику, а не близкому." },
+      { text: "Позвонить на его обычный номер или спросить то, что знаете только вы двое", correct: true, why: "Проверка через другой канал или личный вопрос мгновенно вскрывает подделку. Настоящий близкий ответит." },
+      { text: "Перевести половину суммы", correct: false, why: "Половина тоже уйдёт мошеннику. Проверка стоит дешевле любых 2500 рублей." },
+    ],
+    tip: "Деньги переводят только после подтверждения голосом или личным вопросом.",
+  },
+  {
+    theme: "social",
+    situation: "Незнакомец в интернете просит: «Помоги проголосовать в конкурсе — нужен только вход в твой аккаунт, я сам нажму кнопку».",
+    options: [
+      { text: "Дать логин и пароль — он же просто проголосует", correct: false, why: "Вход в твой аккаунт = полный контроль: переписка, контакты, подписки. Потом его смогут использовать против тебя и друзей." },
+      { text: "Отказаться и не передавать доступ", correct: true, why: "Нет ни одной честной причины передавать пароль постороннему. «Просто проголосовать» — это всегда ширма." },
+      { text: "Дать пароль, но потом сразу сменить", correct: false, why: "За минуту с твоим аккаунтом можно сделать то, что сменой пароля не откатишь: разослать спам или украсть переписку." },
+    ],
+    tip: "Пароль — личное. Его не дают никому: ни друзьям, ни «голосователям».",
+  },
+
+  // Пароли и 2FA
+  {
+    theme: "password",
+    situation: "У тебя один и тот же пароль на почте, в соцсетях и в школьном кабинете. Пока «не взламывали».",
+    options: [
+      { text: "Оставить — так проще запомнить", correct: false, why: "Одна утечка — и все аккаунты открыты сразу. Мошенники прогоняют один пароль по всем сервисам." },
+      { text: "Завести уникальные пароли и хранить их в менеджере паролей", correct: true, why: "Менеджер создаёт длинный случайный пароль на каждый сайт. Помнить нужно только один мастер-пароль." },
+      { text: "Добавить цифру в конце для каждого сайта", correct: false, why: "Такой пароль угадывается по одному примеру: 12345 → 123456. Это не уникальность." },
+    ],
+    tip: "Менеджер паролей (встроенный в браузер или отдельный) безопаснее, чем «один на всё».",
+  },
+  {
+    theme: "password",
+    situation: "Сервис предлагает включить двухфакторную защиту: код по СМС или в приложении-аутентификаторе. Что выбрать?",
+    options: [
+      { text: "СМС — проще, и этого достаточно", correct: false, why: "СМС можно перехватить при перевыпуске сим-карты (SIM-swap) или через подмену номера." },
+      { text: "Приложение-аутентификатор — код генерируется на устройстве", correct: true, why: "Код живёт у тебя в телефоне и не уходит через сотовую сеть. Надёжнее, чем СМС." },
+      { text: "Не включать — двухфакторка только мешает", correct: false, why: "Даже второй фактор по СМС в разы снижает риск взлома. Без него хватает одного утёкшего пароля." },
+    ],
+    tip: "Правило простое: 2FA лучше, чем его отсутствие; приложение — лучше, чем СМС.",
+  },
+  {
+    theme: "password",
+    situation: "Твой пароль на почте — «qwerty123». Удобный и «никто его не угадает».",
+    options: [
+      { text: "Он в порядке: и буквы есть, и цифры", correct: false, why: "«qwerty123» — в первой десятке самых популярных паролей. Программы перебирают его за секунды." },
+      { text: "Сменить на длинную случайную фразу из несвязанных слов", correct: true, why: "Длина важнее сложности: «журавль.макароны.туман» взламывается годами, а «qwerty123» — мгновенно." },
+      { text: "Добавить восклицательный знак: «qwerty123!»", correct: false, why: "Замена цифры на символ не спасает: такие варианты тоже в словарях перебора." },
+    ],
+    tip: "Длинная случайная фраза + 2FA — то, что реально защищает почту.",
+  },
+
+  // Устройства и сети
+  {
+    theme: "device",
+    situation: "Ты в кафе, нужен срочный вход в банковское приложение. Доступен только открытый Wi-Fi без пароля.",
+    options: [
+      { text: "Зайти через этот Wi-Fi — срочность важнее", correct: false, why: "Открытый Wi-Fi можно подслушивать: трафик виден тем, кто в той же сети. Банк через него — риск." },
+      { text: "Войти с мобильного интернета или через проверенный VPN", correct: true, why: "Мобильный интернет шифрует канал. Если Wi-Fi неизбежен — только с VPN, но лучше вообще не для банка." },
+      { text: "Попросить у баристы пароль от закрытой сети", correct: false, why: "Гостевой Wi-Fi, даже с паролем, всё равно общий. Пароль не делает канал защищённым для твоих данных." },
+    ],
+    tip: "Открытый Wi-Fi — для новостей и картинок. Пароли и банк — только по своему каналу.",
+  },
+  {
+    theme: "device",
+    situation: "В коридоре школы лежит флешка без хозяина. На ней наклейка «ФОТКИ С ВЫПУСКНОГО».",
+    options: [
+      { text: "Вставить в компьютер и посмотреть, может, вернуть получится", correct: false, why: "Найденные носители — классический способ подбросить вирус. Один запуск — и компьютер заражён." },
+      { text: "Не вставлять в свои устройства и сдать в учительскую", correct: true, why: "Чужую флешку нельзя подключать к личным устройствам. Правильно — передать тем, кто найдёт владельца." },
+      { text: "Отдать другу, пусть он посмотрит", correct: false, why: "Ты перекладываешь риск на друга. Если на флешке вредонос — пострадает его техника." },
+    ],
+    tip: "Любой найденный носитель считается недоверенным, пока его не проверит специалист.",
+  },
+  {
+    theme: "device",
+    situation: "Телефон почти разрядился, рядом бесплатная зарядная стойка с USB-кабелем.",
+    options: [
+      { text: "Зарядиться от неё — что тут такого", correct: false, why: "Через USB можно не только заряжать, но и обмениваться данными. Публичный порт могут использовать для кражи данных (juice jacking)." },
+      { text: "Использовать только свой адаптер в розетку или кабель без передачи данных", correct: true, why: "Свой блок питания в обычную розетку — безопасно. Кабель «только зарядка» (charge-only) не передаёт данные." },
+      { text: "Подключиться, но отклонить запрос «доверять этому компьютеру»", correct: false, why: "Вредоносный порт не всегда показывает такой запрос. Полагаться на него нельзя." },
+    ],
+    tip: "Публичный USB — как чужой провод от незнакомца. Зарядка — только через свою розетку или charge-only кабель.",
+  },
+
+  // Цифровой след
+  {
+    theme: "footprint",
+    situation: "Хочешь выложить фото: школьная форма с логотипом, на фоне — твой дом, геометка включена.",
+    options: [
+      { text: "Выложить как есть — подписчики же свои", correct: false, why: "Геометка и детали на фото показывают, где ты учишься и живёшь. Даже «свои» подписчики — это часто незнакомцы." },
+      { text: "Отключить геометку и убрать с кадра адрес и номер школы", correct: true, why: "Геометку отключаем, опознавательные детали прячем. Публикация — уже для «нужных» людей, а не для всех." },
+      { text: "Выложить, но только в сторис на 24 часа", correct: false, why: "Сторис так же скриншотится и сохраняется. Срок в 24 часа не защищает от копии." },
+    ],
+    tip: "Каждое фото отвечает на вопросы «где я?» и «как меня найти?». Задай их до публикации.",
+  },
+  {
+    theme: "footprint",
+    situation: "Профиль в соцсети открыт настройками по умолчанию: посты, фото и город видны всем.",
+    options: [
+      { text: "Оставить — так и должно быть", correct: false, why: "По умолчанию видно больше, чем нужно: посты, друзья, город. Это материал для социнженерии против тебя." },
+      { text: "Проверить настройки и закрыть профиль для незнакомцев", correct: true, why: "Закрытый профиль виден только тем, кого ты одобрил. Это первый и главный рубеж приватности." },
+      { text: "Удалить соцсети полностью", correct: false, why: "Радикально и не обязательно. Достаточно грамотных настроек и привычки не выкладывать лишнего." },
+    ],
+    tip: "Раз в полгода проходись по настройкам приватности — соцсети любят сбрасывать их при обновлениях.",
+  },
+  {
+    theme: "footprint",
+    situation: "Хочешь узнать, не утёк ли твой пароль от почты в сеть. Что сделать?",
+    options: [
+      { text: "Проверить почту на haveibeenpwned.com и при утечке сменить пароль + включить 2FA", correct: true, why: "Сервис показывает, попадал ли твой адрес в известные утечки. Если да — меняешь пароль и включаешь двухфакторку." },
+      { text: "Не проверять — если что, мне напишут", correct: false, why: "Об утечках обычно не пишут лично. К моменту, когда заметишь, аккаунт уже могут использовать." },
+      { text: "Менять пароль раз в год по плану", correct: false, why: "Смена по расписанию без проверки не спасёт, если пароль утёк вчера. Сначала диагностика, потом смена." },
+    ],
+    tip: "Проверка утечек + 2FA — самый дешёвый способ защитить почту заранее.",
+  },
+  {
+    theme: "phishing",
+    situation: "Пришло письмо от имени учителя: «Срочно купи 3 подарочные карты и пришли коды — я на совещании, оплачу потом».",
+    options: [
+      { text: "Купить и отправить коды — учителю же нужно", correct: false, why: "Это схема: мошенник притворяется знакомым и давит на срочность. Коды карт — это деньги, их не пересылают в переписке." },
+      { text: "Позвонить учителю по известному номеру и проверить", correct: true, why: "Проверка через другой канал мгновенно вскрывает подделку. Настоящий человек подтвердит или опровергнет просьбу." },
+      { text: "Ответить «ок» и попросить реквизиты", correct: false, why: "Реквизиты — это уже шаг к переводу. Дальше мошенник подтолкнёт к оплате." },
+    ],
+    tip: "Неожиданная просьба о деньгах или кодах — повод перезвонить, а не отвечать в чате.",
+  },
+  {
+    theme: "phishing",
+    situation: "Ссылка из письма ведёт на страницу, похожую на сайт банка, но адрес — bank-secure-login.ru. Нужно ввести логин и пароль.",
+    options: [
+      { text: "Ввести данные — страница же похожа на настоящую", correct: false, why: "Адрес — не сайт банка. Поддельные страницы копируют внешний вид, чтобы украсть логин и пароль." },
+      { text: "Закрыть страницу и зайти в банк через официальное приложение", correct: true, why: "Настоящий вход — только через официальный адрес или приложение, а не по ссылке из письма." },
+      { text: "Проверить, есть ли замочек в адресной строке", correct: false, why: "Замочек означает шифрование, а не подлинность сайта. Мошенники тоже ставят https." },
+    ],
+    tip: "Смотри на адрес сайта до точки, а не на то, как страница выглядит.",
+  },
+  {
+    theme: "phishing",
+    situation: "На остановке расклеен QR-код «Оплати парковку / получи скидку». Ссылка открывает страницу с просьбой ввести данные карты.",
+    options: [
+      { text: "Отсканировать и оплатить — удобно же", correct: false, why: "QR-код в публичном месте могут подменить. Ссылка ведёт на поддельную страницу оплаты." },
+      { text: "Не сканировать; оплачивать только в официальном приложении", correct: true, why: "Публичные QR-коды — частый способ заманить на фишинг. Официальное приложение не ведёт на чужие страницы." },
+      { text: "Спросить у прохожего, безопасно ли", correct: false, why: "Прохожий не знает, куда ведёт ссылка. Безопасность проверяют по источнику, а не по совету незнакомца." },
+    ],
+    tip: "QR-код — та же ссылка. Не сканируй его там, где его мог подменить чужой.",
+  },
+  {
+    theme: "phishing",
+    situation: "В письме вложение «Счёт_к_оплате.pdf.exe». Ты ждёшь оплату и хочешь открыть файл.",
+    options: [
+      { text: "Открыть двойным кликом — это же счёт", correct: false, why: "Двойное расширение .pdf.exe — это программа, а не документ. Запуск установит вредонос." },
+      { text: "Не открывать; удалить письмо и проверить отправителя", correct: true, why: "Исполняемые файлы в почте — главный способ доставки вирусов. Счёт не приходит в виде .exe." },
+      { text: "Переименовать в .pdf и открыть", correct: false, why: "Переименование не делает файл безопасным — внутри останется программа." },
+    ],
+    tip: "Расширение .exe, .scr или .bat во вложении — сигнал: не открывать.",
+  },
+  {
+    theme: "phishing",
+    situation: "В мессенджере от знакомого: «Смотри, это ты на фото?» и ссылка на незнакомый сайт.",
+    options: [
+      { text: "Перейти — вдруг правда что-то про меня", correct: false, why: "Аккаунт знакомого могли взломать. Ссылка ведёт на фишинговую страницу или вирус." },
+      { text: "Спросить знакомого по телефону, он ли писал, и не переходить", correct: true, why: "Проверка голосом и отказ от перехода по чужой ссылке защищают и тебя, и знакомого." },
+      { text: "Переслать ссылку другу, пусть проверит", correct: false, why: "Так ты распространяешь подозрительную ссылку дальше, а не проверяешь её." },
+    ],
+    tip: "«Это ты на фото?» — классическая приманка. Проверяй звонком, не кликом.",
+  },
+  {
+    theme: "phishing",
+    situation: "Интернет-магазин предлагает новый телефон в три раза дешевле, но оплата — только переводом на карту физлица.",
+    options: [
+      { text: "Купить, пока не разобрали — цена отличная", correct: false, why: "Слишком низкая цена и перевод на карту физлица — признаки обмана. Деньги уйдут, товара не будет." },
+      { text: "Не покупать; платить только на официальном сайте продавца", correct: true, why: "Настоящие магазины принимают оплату через кассу или сайт, а не переводом на частную карту." },
+      { text: "Перевести половину, остальное после получения", correct: false, why: "Половина тоже уйдёт мошеннику. Предоплата незнакомцу не гарантирует товар." },
+    ],
+    tip: "Цена ниже рынка и перевод на чужую карту — признаки мошенничества.",
+  },
+  {
+    theme: "phishing",
+    situation: "Пришло письмо: «Подтвердите почту в течение 24 часов, иначе аккаунт удалят». Кнопка ведёт на форму входа.",
+    options: [
+      { text: "Срочно нажать и ввести пароль", correct: false, why: "Угроза удаления — давление, чтобы ты не думал. Форма входа поддельная и крадёт пароль." },
+      { text: "Не нажимать; проверить настройки аккаунта напрямую", correct: true, why: "Сервисы не удаляют аккаунт за 24 часа без предупреждения. Всё проверяется в самом аккаунте." },
+      { text: "Ответить на письмо с вопросом", correct: false, why: "Ответ лишь подтвердит, что адрес живой. Мошенник пришлёт новую легенду." },
+    ],
+    tip: "Ультиматум «иначе удалим» — почти всегда фишинг.",
+  },
+  {
+    theme: "phishing",
+    situation: "В соцсети реклама: «Заработай 5000 ₽ за вечер, просто введи данные карты для зачисления».",
+    options: [
+      { text: "Ввести данные — деньги же зачислят", correct: false, why: "Для зачисления нужен только номер, а не все данные и код. Так крадут данные карты." },
+      { text: "Проигнорировать и заблокировать рекламу", correct: true, why: "Лёгкий заработок с вводом данных карты — всегда развод. Реальные выплаты не требуют секретных реквизитов." },
+      { text: "Спросить в комментариях, кто уже получал", correct: false, why: "Отзывы под рекламой пишут те же мошенники. Комментарии не доказывают честность." },
+    ],
+    tip: "Быстрые деньги за ввод данных карты — ловушка.",
+  },
+  {
+    theme: "phishing",
+    situation: "Звонит «служба поддержки банка» и просит установить приложение для «защиты» — на самом деле это программа удалённого доступа.",
+    options: [
+      { text: "Установить — человек же помогает", correct: false, why: "Программа удалённого доступа отдаст мошеннику весь экран и доступ к банковским приложениям." },
+      { text: "Отказаться и положить трубку — банк не просит ставить такие программы", correct: true, why: "Настоящий банк никогда не просит ставить программы удалённого доступа. Это доступ ко всему телефону." },
+      { text: "Установить, но потом удалить", correct: false, why: "Пока программа стоит, мошенник уже может войти в банк. Удаление после не вернёт украденное." },
+    ],
+    tip: "«Установите приложение для защиты» от звонящего — сигнал опасности.",
+  },
+  {
+    theme: "phishing",
+    situation: "Сообщение: «Вы выиграли приз, но нужно оплатить комиссию 500 ₽ за доставку».",
+    options: [
+      { text: "Оплатить комиссию — приз же больше стоит", correct: false, why: "Плата за «бесплатный» выигрыш — классический развод. Комиссию платят мошеннику, приза нет." },
+      { text: "Не платить — настоящие розыгрыши не требуют предоплаты", correct: true, why: "Если просят оплатить что-то, чтобы получить приз, — это всегда обман." },
+      { text: "Попросить прислать приз наложенным платежом", correct: false, why: "Мошенник придумает новую причину перевести деньги заранее. Лучше не продолжать." },
+    ],
+    tip: "Любая предоплата за «выигрыш» — обман.",
+  },
+  {
+    theme: "phishing",
+    situation: "В сообщении короткая ссылка вида bit.ly/… и текст «срочно перейди». Ты не знаешь, куда она ведёт.",
+    options: [
+      { text: "Перейти — короткая ссылка же безопаснее", correct: false, why: "Короткая ссылка прячет настоящий адрес. За ней может быть фишинг или вирус." },
+      { text: "Не переходить; если важно — найти сайт через поиск", correct: true, why: "Настоящий адрес виден, если открыть сайт через поиск. Короткие ссылки легко прячут обман." },
+      { text: "Перейти, но ничего не вводить", correct: false, why: "Даже сам переход может загрузить вредоносную страницу. Лучше не открывать." },
+    ],
+    tip: "Короткая ссылка скрывает адрес. Не переходи по ссылкам, чей адрес не виден.",
+  },
+  {
+    theme: "phishing",
+    situation: "Пришло уведомление «Обнаружен подозрительный вход в ваш аккаунт» с кнопкой «Подтвердить, что это вы».",
+    options: [
+      { text: "Нажать кнопку и ввести пароль", correct: false, why: "Страница может быть поддельной — кнопка ведёт на фишинг, который собирает пароль." },
+      { text: "Не нажимать; проверить активность входа в самом приложении", correct: true, why: "Настоящие уведомления о входе видны в настройках аккаунта, а не только в письме." },
+      { text: "Нажать, но пароль не вводить", correct: false, why: "Переход по кнопке уже ведёт на поддельный сайт. Дальше тебя попросят ввести данные." },
+    ],
+    tip: "Проверяй «подозрительный вход» в приложении, а не по кнопке из письма.",
+  },
+  {
+    theme: "social",
+    situation: "«Сотрудник техподдержки» по телефону просит установить программу для «исправления ошибки на компьютере».",
+    options: [
+      { text: "Разрешить доступ — он же специалист", correct: false, why: "Доступ к компьютеру отдаёт мошеннику файлы, пароли и банк. Настоящая поддержка так не работает." },
+      { text: "Отказаться — техподдержка не звонит первой и не просит доступ", correct: true, why: "Легитимная поддержка не звонит без заявки и не требует удалённого доступа." },
+      { text: "Разрешить, но следить за экраном", correct: false, why: "Мошенник работает быстрее, чем ты успеешь заметить. Доступ не нужно давать вовсе." },
+    ],
+    tip: "Никогда не давай удалённый доступ незнакомцу, который сам позвонил.",
+  },
+  {
+    theme: "social",
+    situation: "На улице незнакомец просит: «Телефон сел, можно позвонить с твоего?»",
+    options: [
+      { text: "Дать телефон и отвернуться", correct: false, why: "Чужой может отправить сообщение, позвонить на платный номер или посмотреть твои данные." },
+      { text: "Самому набрать номер и включить громкую связь", correct: true, why: "Так человек получит помощь, а телефон останется у тебя в руках." },
+      { text: "Дать телефон — человек же в беде", correct: false, why: "Помочь можно, не отдавая устройство: набери номер сам и не выпускай телефон из рук." },
+    ],
+    tip: "Помогай, не отдавая телефон: набери номер сам.",
+  },
+  {
+    theme: "social",
+    situation: "Незнакомец в игре предлагает «бесплатный скин», если ты «подтвердишь» вход в аккаунт по его ссылке.",
+    options: [
+      { text: "Перейти и подтвердить — скин же бесплатный", correct: false, why: "Ссылка крадёт логин и пароль аккаунта. Скина не будет, а аккаунт заберут." },
+      { text: "Отказаться — бесплатных скинов через «вход в аккаунт» не бывает", correct: true, why: "Вход в твой аккаунт — это передача контроля. Никакой честный подарок этого не требует." },
+      { text: "Дать пароль, но потом сменить", correct: false, why: "Пока пароль у мошенника, он украдёт аккаунт и привяжет его к себе." },
+    ],
+    tip: "Подарок, требующий пароль, — это не подарок, а кража.",
+  },
+  {
+    theme: "social",
+    situation: "«Опрос» обещает приз за ответы, но просит назвать девичью фамилию матери, кличку питомца и номер школы.",
+    options: [
+      { text: "Ответить — это же просто опрос", correct: false, why: "Эти ответы — типичные контрольные вопросы для восстановления пароля. Их используют для взлома." },
+      { text: "Не отвечать — приз не стоит раскрытия таких данных", correct: true, why: "Девичья фамилия и кличка питомца — это ответы на секретные вопросы. Их не раздают за приз." },
+      { text: "Ответить, но придумать вымышленные данные", correct: false, why: "Даже частично правдивые ответы пополняют твой профиль. Лучше не участвовать." },
+    ],
+    tip: "Вопросы «для опроса» часто совпадают с секретными вопросами от пароля.",
+  },
+  {
+    theme: "social",
+    situation: "«Одноклассник» в чате просит: «Дай свой номер, мне пришлют код, а мой телефон сломался».",
+    options: [
+      { text: "Дать номер и переслать код", correct: false, why: "Код могут использовать для входа в твой аккаунт или регистрации на твоё имя. Код из СМС не передают." },
+      { text: "Не давать; предложить помочь иначе", correct: true, why: "Просьба «принять код на твой номер» — частая схема захвата аккаунта." },
+      { text: "Дать номер, но код не пересылать", correct: false, why: "Даже номер лучше не давать: на него оформят вход, а потом будут давить, чтобы ты назвал код." },
+    ],
+    tip: "Код из СМС на твой номер — только для тебя. Никому не пересылай.",
+  },
+  {
+    theme: "social",
+    situation: "Сообщение: «Ты на этом фото? Жуть!» и ссылка. Отправитель — малознакомый контакт.",
+    options: [
+      { text: "Перейти, чтобы посмотреть", correct: false, why: "Ссылка ведёт на фишинг или вирус. «Ты на фото» — приманка, чтобы ты кликнул." },
+      { text: "Не переходить и спросить напрямую, что за фото", correct: true, why: "Если фото настоящее, его пришлют как файл. Ссылка-приманка — не повод кликать." },
+      { text: "Перейти в режиме инкогнито", correct: false, why: "Режим инкогнито не защищает от вируса или кражи данных на поддельной странице." },
+    ],
+    tip: "«Ты на фото» — повод спросить, а не кликнуть.",
+  },
+  {
+    theme: "social",
+    situation: "В мессенджере «директор школы» пишет: «Срочно переведи деньги на этот счёт, я на совещании».",
+    options: [
+      { text: "Срочно перевести — начальник же", correct: false, why: "Аккаунт директора могли взломать. Срочность — приём, чтобы ты перевёл не думая." },
+      { text: "Позвонить директору по известному номеру и подтвердить", correct: true, why: "Проверка голосом по официальному номеру мгновенно вскрывает подделку." },
+      { text: "Перевести половину суммы", correct: false, why: "Половина тоже уйдёт мошеннику. Сначала проверка, потом перевод." },
+    ],
+    tip: "Срочный перевод по просьбе в чате — всегда перезвони.",
+  },
+  {
+    theme: "social",
+    situation: "Звонят и предлагают вернуть «переплату за услуги», но просят назвать код из СМС «для зачисления».",
+    options: [
+      { text: "Назвать код — деньги же возвращают", correct: false, why: "Код из СМС подтверждает вход или перевод. Назвав его, ты отдашь деньги, а не получишь." },
+      { text: "Положить трубку и проверить информацию самому", correct: true, why: "Честный возврат не требует кодов. Перезвони в компанию по официальному номеру." },
+      { text: "Назвать только последние цифры кода", correct: false, why: "Даже часть кода может помочь мошеннику. Коды не передаются ни целиком, ни частями." },
+    ],
+    tip: "Возврат денег никогда не требует код из СМС.",
+  },
+  {
+    theme: "social",
+    situation: "Незнакомец предлагает «бесплатную консультацию» и просит прислать фото документа для записи.",
+    options: [
+      { text: "Прислать фото паспорта — для записи же", correct: false, why: "Фото документа можно использовать для оформления займов или регистрации на твоё имя." },
+      { text: "Не отправлять — запись не требует фото паспорта", correct: true, why: "Настоящая запись на консультацию не требует отправлять документы незнакомцу." },
+      { text: "Прислать, но замазать номер", correct: false, why: "Даже с замазанным номером остаётся много данных. Незнакомцу документы не отправляют." },
+    ],
+    tip: "Фото документов отправляют только проверенным организациям по официальным каналам.",
+  },
+  {
+    theme: "social",
+    situation: "«Друг» просит принять участие в «розыгрыше» и скинуть ссылку ещё десяти людям.",
+    options: [
+      { text: "Скинуть друзьям — розыгрыш же бесплатный", correct: false, why: "Цепочки «перешли десяти друзьям» распространяют мошенничество. Ты становишься разносчиком." },
+      { text: "Не рассылать; проверить, что за розыгрыш, на официальном сайте", correct: true, why: "Настоящие акции не просят спамить друзьям. Проверь источник, прежде чем делиться." },
+      { text: "Скинуть только двоим", correct: false, why: "Даже два человека получат подозрительную ссылку. Лучше не рассылать вовсе." },
+    ],
+    tip: "Просьба «перешли десяти друзьям» — признак цепочки-обмана.",
+  },
+  {
+    theme: "social",
+    situation: "Звонят «из поликлиники» и просят назвать СНИЛС и паспортные данные «для сверки».",
+    options: [
+      { text: "Назвать — это же поликлиника", correct: false, why: "Поликлиника уже имеет твои данные и не просит их по телефону. Это сбор для мошенничества." },
+      { text: "Не называть; перезвонить в учреждение по официальному номеру", correct: true, why: "Проверка по официальному номеру подтвердит, был ли звонок. По телефону паспортные данные не диктуют." },
+      { text: "Назвать только СНИЛС", correct: false, why: "СНИЛС — тоже личные данные. По телефону их не сообщают незнакомцам." },
+    ],
+    tip: "По телефону не называют СНИЛС и паспорт, кем бы звонящий ни представился.",
+  },
+  {
+    theme: "social",
+    situation: "В соцсети незнакомец просит «подтвердить личность» по ссылке, иначе «профиль заблокируют».",
+    options: [
+      { text: "Перейти и подтвердить", correct: false, why: "Поддельная страница «подтверждения» крадёт логин и пароль. Блокировками пугают для давления." },
+      { text: "Не переходить; проверить статус профиля в настройках", correct: true, why: "Настоящие предупреждения о блокировке видны в самой соцсети, а не приходят от незнакомца." },
+      { text: "Спросить незнакомца, почему блокируют", correct: false, why: "Незнакомец — мошенник, он придумает любую причину. Вступать в диалог не нужно." },
+    ],
+    tip: "Подтверждение «по ссылке от незнакомца» — всегда фишинг.",
+  },
+  {
+    theme: "password",
+    situation: "Твой пароль — дата рождения, например 15092010. «Никто не угадает».",
+    options: [
+      { text: "Оставить — дату знают не все", correct: false, why: "Дата рождения есть в профилях и документах. Программы перебирают такие пароли первыми." },
+      { text: "Сменить на длинную случайную фразу", correct: true, why: "Длинная фраза из несвязанных слов взламывается годами, а дата рождения — за секунды." },
+      { text: "Добавить год в конец пароля", correct: false, why: "Это всё ещё предсказуемый шаблон. Дата рождения и год не делают пароль надёжным." },
+    ],
+    tip: "Дата рождения, имя, телефон — первые кандидаты для подбора пароля.",
+  },
+  {
+    theme: "password",
+    situation: "Где хранить пароли: во встроенном менеджере браузера или в отдельном приложении-менеджере?",
+    options: [
+      { text: "Встроенный менеджер браузера — достаточно", correct: false, why: "Менеджер браузера привязан к одному браузеру и устройству; отдельный синхронизируется надёжнее." },
+      { text: "Отдельный менеджер с одним мастер-паролем", correct: true, why: "Отдельный менеджер хранит всё зашифрованно и работает на всех устройствах. Помнить нужно один мастер-пароль." },
+      { text: "Хранить в заметках телефона", correct: false, why: "Заметки не зашифрованы. Если телефон попадёт в чужие руки, пароли утекут." },
+    ],
+    tip: "Пароли хранят в зашифрованном менеджере, а не в заметках.",
+  },
+  {
+    theme: "password",
+    situation: "Записывать пароли на бумажке под клавиатурой?",
+    options: [
+      { text: "Да, бумажку никто не найдёт", correct: false, why: "Бумажку под клавиатурой находят первым делом. Пароли на бумаге — открытый доступ для любого, кто рядом." },
+      { text: "Нет; использовать менеджер паролей", correct: true, why: "Менеджер шифрует пароли и открывает их только по мастер-паролю. Бумажка ничего не защищает." },
+      { text: "Да, но записать без названий сайтов", correct: false, why: "Даже без названий пароли на бумаге легко привязать к сервисам. Это ненадёжно." },
+    ],
+    tip: "Бумажка с паролями — как ключ под ковриком.",
+  },
+  {
+    theme: "password",
+    situation: "Пароль — имя питомца и год рождения, например Barsik2010.",
+    options: [
+      { text: "Нормально — буквы и цифры есть", correct: false, why: "Имя питомца часто есть в соцсетях, а год — в профиле. Такой пароль подбирается по открытым данным." },
+      { text: "Сменить на случайную фразу, не связанную с тобой", correct: true, why: "Пароль не должен содержать данные о тебе, которые легко найти в сети." },
+      { text: "Заменить год на другой номер", correct: false, why: "Замена цифр не меняет суть: пароль всё ещё построен на личных данных." },
+    ],
+    tip: "Не используй в пароле то, что есть в твоём профиле.",
+  },
+  {
+    theme: "password",
+    situation: "Как выбрать мастер-пароль от менеджера паролей?",
+    options: [
+      { text: "Короткий, чтобы не забыть", correct: false, why: "Короткий мастер-пароль легко подобрать — а за ним все остальные пароли." },
+      { text: "Длинная фраза из четырёх-пяти несвязанных слов", correct: true, why: "Длинная фраза легко запоминается и очень долго взламывается. Это лучший мастер-пароль." },
+      { text: "Дата рождения — точно не забуду", correct: false, why: "Дата рождения предсказуема. Мастер-пароль должен быть сильнее остальных." },
+    ],
+    tip: "Мастер-пароль — длинная фраза, которую знаешь только ты.",
+  },
+  {
+    theme: "password",
+    situation: "Сервис выдал резервные коды для входа. Где их хранить?",
+    options: [
+      { text: "Скриншот в галерее телефона", correct: false, why: "Если телефон взломают или потеряют, скриншот с кодами попадёт к чужому." },
+      { text: "Распечатать или записать и хранить отдельно от телефона", correct: true, why: "Резервные коды нужны на случай потери доступа, поэтому их хранят отдельно от устройства." },
+      { text: "Отослать себе в почту", correct: false, why: "Если почту взломают, коды достанутся злоумышленнику вместе с ней." },
+    ],
+    tip: "Резервные коды — офлайн, в надёжном месте, отдельно от телефона.",
+  },
+  {
+    theme: "password",
+    situation: "«Администратор школы» в чате просит твой пароль от аккаунта «для проверки».",
+    options: [
+      { text: "Дать — администратору можно", correct: false, why: "Настоящий администратор не спрашивает пароль: у него есть свои инструменты. Пароль не передают никому." },
+      { text: "Не давать; сообщить учителю или настоящему администратору", correct: true, why: "Пароль — личное. Легитимный администратор никогда не попросит его «для проверки»." },
+      { text: "Дать, но потом сменить", correct: false, why: "Пока пароль у чужого, он может сделать что угодно. Смена после не откатит вред." },
+    ],
+    tip: "Пароль не спрашивают даже администраторы. Это почти всегда мошенник.",
+  },
+  {
+    theme: "password",
+    situation: "Пароль — русское слово, набранное в английской раскладке, например «ghbdtn».",
+    options: [
+      { text: "Хитро — никто не догадается", correct: false, why: "Такие пароли давно в словарях перебора. «ghbdtn» подбирается мгновенно." },
+      { text: "Сменить на случайную фразу или использовать менеджер", correct: true, why: "Транслит и смена раскладки не добавляют надёжности — программы это знают." },
+      { text: "Добавить цифру в конце", correct: false, why: "Цифра не спасает: словарные пароли с хвостами тоже перебираются по шаблону." },
+    ],
+    tip: "Смена раскладки не делает пароль надёжным.",
+  },
+  {
+    theme: "password",
+    situation: "Менять пароль раз в три месяца по расписанию или только при утечке?",
+    options: [
+      { text: "Раз в три месяца — так надёжнее", correct: false, why: "Частая смена без причины приводит к простым паролям. Важнее уникальность и смена при реальной утечке." },
+      { text: "Уникальный пароль и смена при утечке или подозрении", correct: true, why: "Современные рекомендации: уникальный пароль на каждый сервис, менять при утечке или взломе." },
+      { text: "Никогда не менять", correct: false, why: "При утечке пароль нужно менять сразу. «Никогда» оставляет дыру открытой." },
+    ],
+    tip: "Меняй пароль, когда есть причина: утечка, подозрение, компрометация.",
+  },
+  {
+    theme: "password",
+    situation: "Пин-код телефона — 1234 или 0000.",
+    options: [
+      { text: "Удобно и быстро", correct: false, why: "1234 и 0000 — первые, что пробуют при подборе. Доступ к телефону откроет всё." },
+      { text: "Сменить на случайный пин или использовать биометрию", correct: true, why: "Случайный пин, отпечаток или лицо надёжно защищают телефон." },
+      { text: "Оставить — телефон всегда при мне", correct: false, why: "Телефон могут потерять или украсть. Простой пин мгновенно вскроют." },
+    ],
+    tip: "Пин 1234 — как замок, который открывается любым ключом.",
+  },
+  {
+    theme: "password",
+    situation: "На чужом компьютере браузер предлагает «сохранить пароль» после входа в твою почту.",
+    options: [
+      { text: "Сохранить — так быстрее", correct: false, why: "Пароль останется на чужом компьютере, и следующий пользователь сможет войти в твою почту." },
+      { text: "Не сохранять; выйти после работы и использовать режим инкогнито", correct: true, why: "На чужом устройстве не сохраняют пароли и всегда выходят из аккаунтов." },
+      { text: "Сохранить, но потом «забыть» пароль", correct: false, why: "Пока пароль сохранён, им может воспользоваться другой. Проще не сохранять вовсе." },
+    ],
+    tip: "На чужом компьютере — режим инкогнито и без сохранения паролей.",
+  },
+  {
+    theme: "password",
+    situation: "Пароль — название любимого сериала с годом, например Stranger2016.",
+    options: [
+      { text: "Хороший — он длинный", correct: false, why: "Названия сериалов, фильмов и игр есть в словарях перебора. Это не уникальный пароль." },
+      { text: "Сменить на несвязанную случайную фразу", correct: true, why: "Пароль не должен быть известным словом или названием. Случайная фраза надёжнее." },
+      { text: "Добавить восклицательный знак", correct: false, why: "Символ в конце не спасает: такие варианты тоже в словарях перебора." },
+    ],
+    tip: "Название сериала — не пароль, а подсказка для взломщика.",
+  },
+  {
+    theme: "device",
+    situation: "Незнакомое Bluetooth-устройство предлагает подключиться к твоему телефону.",
+    options: [
+      { text: "Подключить — вдруг что-то полезное", correct: false, why: "Через Bluetooth могут передать файл с вирусом или получить доступ к данным. Подключай только свои устройства." },
+      { text: "Не подключать; отключить Bluetooth, когда он не нужен", correct: true, why: "Выключенный Bluetooth не даёт незнакомым устройствам связаться с тобой." },
+      { text: "Подключить и сразу отключить", correct: false, why: "Даже короткое подключение может быть использовано для атаки." },
+    ],
+    tip: "Bluetooth подключай только к своим устройствам; в остальное время выключай.",
+  },
+  {
+    theme: "device",
+    situation: "Пришло уведомление о важном обновлении системы. Сейчас неудобно его ставить.",
+    options: [
+      { text: "Отложить навсегда — обновления только мешают", correct: false, why: "Обновления закрывают дыры в безопасности. Без них устройство уязвимо к атакам." },
+      { text: "Установить при первой возможности", correct: true, why: "Свежие обновления устраняют уязвимости, которые уже используют злоумышленники." },
+      { text: "Ждать, пока телефон сам перестанет просить", correct: false, why: "Телефон не перестанет: уязвимость останется открытой. Обновляться нужно регулярно." },
+    ],
+    tip: "Обновления — это заплатки для дыр в безопасности. Ставь их вовремя.",
+  },
+  {
+    theme: "device",
+    situation: "Нужен ли антивирус, если «я ничего не скачиваю»?",
+    options: [
+      { text: "Не нужен — я осторожен", correct: false, why: "Даже осторожный человек может открыть вредоносную ссылку или файл. Антивирус — это страховка." },
+      { text: "Нужен: встроенный или проверенный, с обновлениями", correct: true, why: "Антивирус ловит вредоносное до того, как оно сработает. Подойдёт встроенный или известный сторонний." },
+      { text: "Поставить сразу три антивируса", correct: false, why: "Несколько антивирусов конфликтуют и замедляют систему. Достаточно одного." },
+    ],
+    tip: "Один актуальный антивирус — разумная страховка, а не лишний груз.",
+  },
+  {
+    theme: "device",
+    situation: "Друг предлагает установить приложение не из магазина, а скачав APK-файл по ссылке.",
+    options: [
+      { text: "Установить — друг же советует", correct: false, why: "APK из неизвестного источника может содержать вирус. Магазины проверяют приложения, ссылка — нет." },
+      { text: "Ставить только из официального магазина приложений", correct: true, why: "Официальные магазины проверяют приложения. Сторонние APK — основной путь вредоносов." },
+      { text: "Установить, но сначала проверить антивирусом", correct: false, why: "Антивирус не всегда находит свежий вредонос. Надёжнее не ставить из неизвестных источников." },
+    ],
+    tip: "Приложения — только из официального магазина, не по ссылке.",
+  },
+  {
+    theme: "device",
+    situation: "Игра-головоломка при установке просит доступ к контактам, камере и геолокации.",
+    options: [
+      { text: "Разрешить всё — иначе не запустится", correct: false, why: "Игре не нужны контакты и гео. Лишние разрешения — это сбор твоих данных." },
+      { text: "Дать только то, что реально нужно игре", correct: true, why: "Минимум разрешений — меньше данных о тебе уходит разработчику." },
+      { text: "Разрешить, а потом не пользоваться", correct: false, why: "Разрешение работает, даже если ты не пользуешься: приложение может собирать данные в фоне." },
+    ],
+    tip: "Давай приложению только те разрешения, без которых оно не работает.",
+  },
+  {
+    theme: "device",
+    situation: "В библиотеке свободный общий компьютер. Нужно срочно проверить почту.",
+    options: [
+      { text: "Войти в почту и не выходить", correct: false, why: "На общем компьютере могут стоять шпионские программы. Твой вход могут перехватить." },
+      { text: "Не входить в личные аккаунты с общего компьютера; если пришлось — инкогнито и выход", correct: true, why: "Общий компьютер не считается доверенным. Инкогнито не оставляет сессию, а выход закрывает доступ." },
+      { text: "Войти, но поставить галочку «запомнить меня»", correct: false, why: "«Запомнить меня» оставит твой вход на чужом компьютере." },
+    ],
+    tip: "Общий компьютер — не для личных аккаунтов.",
+  },
+  {
+    theme: "device",
+    situation: "Бесплатный VPN из рекламы обещает «полную анонимность». Стоит ли его ставить?",
+    options: [
+      { text: "Да, бесплатный — значит выгодно", correct: false, why: "Бесплатный VPN часто продаёт твои данные или показывает рекламу. Надёжность сомнительна." },
+      { text: "Использовать только проверенный VPN от известной компании", correct: true, why: "Проверенный VPN шифрует трафик. Бесплатные сомнительные — риск для данных." },
+      { text: "Поставить сразу несколько VPN", correct: false, why: "Несколько VPN конфликтуют и не дают большей защиты. Достаточно одного проверенного." },
+    ],
+    tip: "Бесплатный VPN «из рекламы» чаще зарабатывает на твоих данных.",
+  },
+  {
+    theme: "device",
+    situation: "Домашний роутер до сих пор с заводским паролем и именем сети по умолчанию.",
+    options: [
+      { text: "Оставить — работает же", correct: false, why: "Заводской пароль известен всем. Любой может войти в роутер и перехватить твой трафик." },
+      { text: "Сменить пароль роутера и имя сети, включить шифрование WPA2", correct: true, why: "Свой пароль и современное шифрование закрывают домашнюю сеть от посторонних." },
+      { text: "Сменить только имя сети", correct: false, why: "Имя сети не защищает. Главное — пароль и шифрование, а не название." },
+    ],
+    tip: "Роутер с заводским паролем — открытая дверь в твою сеть.",
+  },
+  {
+    theme: "device",
+    situation: "Стоит ли заклеивать камеру ноутбука?",
+    options: [
+      { text: "Это паранойя", correct: false, why: "Вредоносная программа может тайно включить камеру. Заклейка — простой и действенный способ." },
+      { text: "Да, закрывать камеру, когда не пользуешься", correct: true, why: "Физическая заглушка не даст камере снимать, даже если её попробуют включить удалённо." },
+      { text: "Не важно — у меня есть антивирус", correct: false, why: "Антивирус снижает риск, но не даёт стопроцентной гарантии. Заклейка — дополнительный рубеж." },
+    ],
+    tip: "Заклейка камеры — дёшево и надёжно против тайной съёмки.",
+  },
+  {
+    theme: "device",
+    situation: "Ты потерял телефон. Что сделать первым?",
+    options: [
+      { text: "Надеяться, что найдётся", correct: false, why: "Пока ты ждёшь, телефоном могут воспользоваться. Действовать нужно сразу." },
+      { text: "С устройства близких заблокировать и найти через «Найти устройство»", correct: true, why: "Блокировка и поиск устройства защищают данные и помогают найти телефон." },
+      { text: "Просто купить новый и забыть", correct: false, why: "На старом остались аккаунты и данные. Их нужно удалённо заблокировать." },
+    ],
+    tip: "Потерял телефон — сразу блокируй и ищи через «Найти устройство».",
+  },
+  {
+    theme: "device",
+    situation: "Рядом открытая Wi-Fi-сеть без пароля с именем «Free_WiFi». Стоит ли подключаться?",
+    options: [
+      { text: "Да, бесплатный же", correct: false, why: "Открытую сеть может создать злоумышленник, чтобы перехватывать трафик. Имя ничего не гарантирует." },
+      { text: "Не подключаться; использовать мобильный интернет", correct: true, why: "Мобильный интернет шифрует канал. Открытый Wi-Fi — риск для паролей и банка." },
+      { text: "Подключиться, но не вводить пароли", correct: false, why: "Даже без ввода паролей трафик могут подслушивать. Лучше не подключаться." },
+    ],
+    tip: "Открытый Wi-Fi с «приятным» именем — часто ловушка.",
+  },
+  {
+    theme: "device",
+    situation: "Нужно вернуть найденную флешку владельцу. Как безопасно посмотреть, что на ней?",
+    options: [
+      { text: "Вставить в свой компьютер", correct: false, why: "Найденный носитель может содержать вирус. Один запуск — и компьютер заражён." },
+      { text: "Не вставлять в свои устройства; передать учителю или администратору", correct: true, why: "Чужие носители проверяют на изолированном компьютере специалиста, а не на личном." },
+      { text: "Попросить друга проверить на его компьютере", correct: false, why: "Ты перекладываешь риск на друга. Проверять должен специалист." },
+    ],
+    tip: "Чужая флешка сначала к специалисту, а не в твой компьютер.",
+  },
+  {
+    theme: "footprint",
+    situation: "Ты отмечаешься («чекинишься») в реальном времени: «я в кино» или «я дома один».",
+    options: [
+      { text: "Это удобно — друзья видят", correct: false, why: "Публичный чекин в реальном времени сообщает, где ты и когда тебя нет дома." },
+      { text: "Не отмечаться в реальном времени; делиться после события", correct: true, why: "Публиковать местоположение стоит с задержкой — тогда никто не узнает, где ты сейчас." },
+      { text: "Отмечаться, но только для друзей", correct: false, why: "«Друзья» в соцсети — часто незнакомцы. Даже закрытый круг может переслать." },
+    ],
+    tip: "Геометки в реальном времени — это «меня сейчас нет дома».",
+  },
+  {
+    theme: "footprint",
+    situation: "Ты сделал скриншот переписки с адресом и номером телефона и хочешь его выложить.",
+    options: [
+      { text: "Выложить — ничего такого", correct: false, why: "Скриншот содержит чужие личные данные. Публикация раскрывает их без разрешения." },
+      { text: "Замазать адреса, номера, имена и не публиковать чужое", correct: true, why: "Перед публикацией скрывают все персональные данные — свои и чужие." },
+      { text: "Выложить только в «истории» на 24 часа", correct: false, why: "Истории тоже сохраняют и скриншотят. 24 часа не защищают данные." },
+    ],
+    tip: "Скриншот с чужими данными перед публикацией — замажь всё личное.",
+  },
+  {
+    theme: "footprint",
+    situation: "На старом форуме остался аккаунт с твоим настоящим именем и городом. Ты им давно не пользуешься.",
+    options: [
+      { text: "Оставить — я туда не захожу", correct: false, why: "Заброшенный аккаунт с личными данными могут найти и использовать. Лучше удалить или убрать данные." },
+      { text: "Удалить аккаунт или очистить личные данные", correct: true, why: "Чем меньше личного в старых аккаунтах, тем меньше материала для мошенников." },
+      { text: "Просто выйти из него", correct: false, why: "Выход не удаляет данные. Аккаунт с именем и городом останется в открытом доступе." },
+    ],
+    tip: "Старые аккаунты — источник твоих данных. Удаляй или чисти их.",
+  },
+  {
+    theme: "footprint",
+    situation: "В открытом профиле соцсети указан номер телефона.",
+    options: [
+      { text: "Оставить — вдруг кто-то потерял мой номер", correct: false, why: "Открытый номер собирают для спама и социнженерии. Его видят все, включая мошенников." },
+      { text: "Скрыть номер из профиля", correct: true, why: "Номер телефона — личные данные. В публичном профиле ему не место." },
+      { text: "Указать вместо своего номер родителя", correct: false, why: "Чужой номер в твоём профиле тоже раскрывает данные. Лучше не публиковать номера вовсе." },
+    ],
+    tip: "Номер телефона в открытом профиле — приглашение для спама и мошенников.",
+  },
+  {
+    theme: "footprint",
+    situation: "«Вирусный» тест: «Как зовут твоего питомца? В каком городе ты родился? Какая любимая еда?»",
+    options: [
+      { text: "Пройти — это весело", correct: false, why: "Эти вопросы — типичные контрольные для восстановления пароля. Ответы уйдут в базу мошенников." },
+      { text: "Не проходить такие тесты", correct: true, why: "«Безобидные» опросы собирают ответы на секретные вопросы от твоих аккаунтов." },
+      { text: "Пройти, но отвечать неправду", correct: false, why: "Даже частично правдивые ответы пополняют твой профиль. Лучше не участвовать." },
+    ],
+    tip: "Вирусные тесты-опросы собирают ответы на секретные вопросы.",
+  },
+  {
+    theme: "footprint",
+    situation: "Ты хочешь выложить фото билета или документа в сторис.",
+    options: [
+      { text: "Выложить — подписчики же свои", correct: false, why: "На документе штрихкод, номер и имя. Скриншот сторис может уйти кому угодно." },
+      { text: "Не публиковать документы и билеты", correct: true, why: "Документы и билеты содержат данные, которые используют для подделки и мошенничества." },
+      { text: "Замазать только имя", correct: false, why: "Штрихкод и номер тоже считываются. Документы вообще не публикуют." },
+    ],
+    tip: "Фото документов и билетов в сеть не выкладывают.",
+  },
+  {
+    theme: "footprint",
+    situation: "Стоит ли искать своё имя в интернете?",
+    options: [
+      { text: "Не нужно — я и так всё знаю", correct: false, why: "В сети может быть то, что ты не публиковал: старые фото, утечки, чужие упоминания." },
+      { text: "Да, периодически проверять, что о тебе есть в сети", correct: true, why: "Поиск себя помогает найти утечки и лишние публикации до того, как ими воспользуются." },
+      { text: "Только если что-то случилось", correct: false, why: "Проверять лучше заранее — так можно удалить лишнее до проблем." },
+    ],
+    tip: "Периодически гугли себя — узнаешь, что видно другим.",
+  },
+  {
+    theme: "footprint",
+    situation: "В комментариях под постом ты указал свой адрес и школу.",
+    options: [
+      { text: "Ничего страшного — это же комментарий", correct: false, why: "Адрес и школа — это способ тебя найти. Комментарии видят не только друзья." },
+      { text: "Удалить комментарий и не публиковать адрес и школу", correct: true, why: "Личные ориентиры (адрес, школа) не публикуют — по ним тебя легко найти." },
+      { text: "Оставить — меня и так знают в школе", correct: false, why: "Знают в школе, а не все в интернете. Чем меньше ориентиров, тем безопаснее." },
+    ],
+    tip: "Адрес и школа в комментариях — карта к тебе для незнакомца.",
+  },
+  {
+    theme: "footprint",
+    situation: "Хочешь удалить старый аккаунт, но не помнишь пароль.",
+    options: [
+      { text: "Забить — сам удалится", correct: false, why: "Аккаунт не удалится сам. Данные в нём останутся доступны." },
+      { text: "Восстановить доступ и удалить или обезличить аккаунт", correct: true, why: "Восстановление по почте или телефону позволит удалить аккаунт или стереть личные данные." },
+      { text: "Создать новый и забыть старый", correct: false, why: "Старый аккаунт с данными останется. Новый не решает проблему." },
+    ],
+    tip: "Заброшенный аккаунт не исчезает — удали его или обезличь.",
+  },
+  {
+    theme: "footprint",
+    situation: "Открытый профиль с датой рождения и городом — это нормально?",
+    options: [
+      { text: "Да, так у всех", correct: false, why: "Дата рождения и город — это часть «ключа» к твоим аккаунтам и способ тебя найти." },
+      { text: "Закрыть профиль и убрать лишние данные", correct: true, why: "Закрытый профиль и минимум данных снижают риск социнженерии и взлома." },
+      { text: "Оставить дату, но убрать город", correct: false, why: "Лучше убрать и то и другое: каждая деталь помогает мошеннику." },
+    ],
+    tip: "Дата рождения и город — подсказки для взлома. Держи их закрытыми.",
+  },
+  {
+    theme: "footprint",
+    situation: "Перед регистрацией просят поставить галочку «согласен на обработку данных». Читать ли условия?",
+    options: [
+      { text: "Не читать — все так делают", correct: false, why: "В условиях указано, как используют твои данные и кому передают. Стоит знать, на что соглашаешься." },
+      { text: "Хотя бы просмотреть, какие данные собирают и зачем", correct: true, why: "Быстрый просмотр ключевых пунктов помогает понять, что компания делает с твоими данными." },
+      { text: "Соглашаться, если сайт известный", correct: false, why: "Даже известные сервисы передают данные. Минимум — понимать, на что соглашаешься." },
+    ],
+    tip: "Перед галочкой о данных — просмотри, что собирают и зачем.",
+  },
+  {
+    theme: "footprint",
+    situation: "Друг просит переслать чужое фото или переписку «по секрету».",
+    options: [
+      { text: "Переслать — другу же", correct: false, why: "Распространение чужих фото и переписок без разрешения — это нарушение и утечка данных." },
+      { text: "Не пересылать; уважать чужие данные", correct: true, why: "Чужие фото и переписки не распространяют без согласия владельца." },
+      { text: "Переслать, но попросить не показывать", correct: false, why: "Дальше контент уходит из-под контроля. Лучше не пересылать вовсе." },
+    ],
+    tip: "Чужое фото и переписка — не твоя собственность. Не пересылай без разрешения.",
+  },
+];
+
+const ICONS = {
+  phishing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+  social: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a7 7 0 0 1-7 7c-1.2 0-2.3-.3-3.3-.8L5 20l2.6-3.3A7 7 0 1 1 21 11.5z"/></svg>',
+  password: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/></svg>',
+  device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',
+  footprint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/></svg>',
+};
+
+
+const KEY = "cyberdose-best";
+let state = {
+  started: false,
+  idx: 0,
+  answers: [],
+  locked: false,
+  selected: Object.keys(THEMES),
+  count: 15,
+  questions: QUESTIONS,
+};
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuestions() {
+  const pool = shuffle(QUESTIONS.filter((q) => state.selected.includes(q.theme)));
+  return pool.slice(0, Math.min(state.count, pool.length));
+}
+
+function esc(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function readBest() {
+  try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; }
+}
+function saveBest(n) {
+  try { if (n > readBest()) localStorage.setItem(KEY, String(n)); } catch {}
+}
+
+function app() { return document.getElementById("app"); }
+
+function render() {
+  if (!state.started) return renderStart();
+  if (state.idx >= state.questions.length) return renderResult();
+  renderQuestion();
+}
+
+function renderStart() {
+  const selCount = state.selected.length;
+  app().innerHTML = `
+    <div class="card screen">
+      <span class="logo"><svg class="logo__mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"><path d="M12 2.8l7.5 2.7v5.6c0 4.7-3.2 8.1-7.5 9.4-4.3-1.3-7.5-4.7-7.5-9.4V5.5z" fill="currentColor"/><path d="M8.9 12.2l2.2 2.2 4.1-4.3" stroke="#07090d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>КиберДозор</span>
+      <h1>Тренажёр<br>кибергигиены</h1>
+      <p class="lead">15 ситуаций в 5 темах. Отметь нужные темы — и тренируй распознавание угроз с мгновенным разбором.</p>
+      <ul class="rules">
+        <li><b>01</b><span>В каждом вопросе один безопасный ответ.</span></li>
+        <li><b>02</b><span>После выбора — разбор «красных флагов».</span></li>
+        <li><b>03</b><span>В конце — диагноз по темам и советы.</span></li>
+      </ul>
+      <div class="themesel">
+        ${Object.entries(THEMES).map(([k, t]) => `
+          <button type="button" class="theme-toggle ${state.selected.includes(k) ? "on" : ""}" data-theme="${k}">
+            ${ICONS[k]}<span class="theme-toggle__name">${t}</span><span class="theme-toggle__state">${state.selected.includes(k) ? "ON" : "OFF"}</span>
+          </button>`).join("")}
+      </div>
+      <div class="countrow">
+        <label for="qcount">Число вопросов</label>
+        <input type="number" id="qcount" min="1" step="1" value="${state.count}">
+        <span class="countrow__hint">доступно ${selCount * 15}</span>
+      </div>
+      <button class="btn" id="start" ${selCount ? "" : "disabled"}>Начать · ${Math.min(state.count, selCount * 15)} вопросов</button>
+    </div>
+  `;
+  document.querySelectorAll(".theme-toggle").forEach((b) => b.addEventListener("click", () => toggleTheme(b.dataset.theme)));
+  const qc = document.getElementById("qcount");
+  qc.addEventListener("change", () => {
+    const poolSize = state.selected.length * 15;
+    state.count = Math.min(Math.max(1, Number(qc.value) || 1), poolSize);
+    renderStart();
+  });
+  document.getElementById("start").addEventListener("click", () => {
+    if (!state.selected.length) return;
+    state.questions = buildQuestions();
+    state.started = true; state.idx = 0; state.answers = []; state.locked = false;
+    render();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+}
+
+function toggleTheme(key) {
+  const i = state.selected.indexOf(key);
+  if (i >= 0) state.selected.splice(i, 1); else state.selected.push(key);
+  renderStart();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function renderQuestion() {
+  const q = state.questions[state.idx];
+  state.options = shuffle(q.options);
+  const n = state.idx + 1;
+  const total = state.questions.length;
+  const pct = Math.round(((n - 1) / total) * 100);
+  app().innerHTML = `
+    <div class="progress">
+      <div class="progress__row"><span>Вопрос <b>${n}</b> / ${total}</span><span>${THEMES[q.theme]}</span></div>
+      <div class="bar"><span style="width:${pct}%"></span></div>
+    </div>
+    <div class="card screen">
+      <span class="theme-tag">${ICONS[q.theme]}${THEMES[q.theme]}</span>
+      <p class="situation">${esc(q.situation)}</p>
+      <div class="options" id="options">
+        ${state.options.map((o, i) => `
+          <button class="option" data-i="${i}" ${state.locked ? "disabled" : ""}>
+            <span class="option__key">${i + 1}</span><span>${esc(o.text)}</span>
+          </button>`).join("")}
+      </div>
+      <div id="feedback"></div>
+    </div>
+  `;
+  document.querySelectorAll(".option").forEach((btn) => btn.addEventListener("click", () => pick(Number(btn.dataset.i))));
+}
+
+function pick(i) {
+  if (state.locked) return;
+  state.locked = true;
+  const q = state.questions[state.idx];
+  const chosen = state.options[i];
+  state.answers.push({ theme: q.theme, correct: !!chosen.correct });
+  document.querySelectorAll(".option").forEach((btn) => {
+    btn.disabled = true;
+    const idx = Number(btn.dataset.i);
+    if (state.options[idx].correct) btn.classList.add("is-correct");
+    else if (idx === i) btn.classList.add("is-wrong");
+  });
+  revealFeedback(q);
+}
+
+function revealFeedback(q) {
+  const chosen = state.answers[state.idx];
+  const ok = chosen.correct;
+  const last = state.idx === state.questions.length - 1;
+  document.getElementById("feedback").innerHTML = `
+    <div class="feedback ${ok ? "ok" : "no"}">
+      <div class="feedback__head">${ok ? "✓ Верно" : "✕ Мимо"}</div>
+      <div class="feedback__why">${esc(state.options.find((o) => o.correct).why)}</div>
+      <div class="feedback__tip"><b>Правило:</b> ${esc(q.tip)}</div>
+    </div>
+    <div class="next-row"><button class="btn" id="next">${last ? "К результату" : "Дальше →"}</button></div>
+  `;
+  document.getElementById("next").addEventListener("click", () => {
+    state.idx += 1; state.locked = false; render();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+}
+
+function renderResult() {
+  const total = state.questions.length;
+  const correct = state.answers.filter((a) => a.correct).length;
+  const pct = Math.round((correct / total) * 100);
+  const byTheme = {};
+  for (const t of state.selected) byTheme[t] = { ok: 0, n: 0 };
+  for (const a of state.answers) { byTheme[a.theme].n += 1; if (a.correct) byTheme[a.theme].ok += 1; }
+  const grade = pct >= 85 ? "Сканер угроз" : pct >= 60 ? "Внимательный" : pct >= 35 ? "Новичок" : "В зоне риска";
+  const ringClass = pct >= 85 ? "good" : pct >= 60 ? "ok" : pct >= 35 ? "mid" : "bad";
+  const ringC = 2 * Math.PI * 52;
+  const weakThemes = state.selected.filter((t) => byTheme[t].n && byTheme[t].ok < byTheme[t].n)
+    .sort((a, b) => (byTheme[a].ok / byTheme[a].n) - (byTheme[b].ok / byTheme[b].n)).slice(0, 3);
+  const advice = weakThemes.length
+    ? weakThemes.map((t) => ({ t, text: ADVICE[t] }))
+    : [{ t: null, text: "Отличный результат: слабых мест нет. Поддерживай уровень — включай 2FA на новых сервисах." }];
+  saveBest(correct);
+  const best = Math.max(readBest(), correct);
+  app().innerHTML = `
+    <div class="card screen">
+      <div class="result-head">
+        <span class="theme-tag">Диагностика</span>
+        <div class="gauge">
+          <svg class="gauge__ring" viewBox="0 0 120 120" width="180" height="180" aria-hidden="true">
+            <circle class="gauge__track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+            <circle class="gauge__val ${ringClass}" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${(ringC * (1 - pct / 100)).toFixed(1)}"/>
+          </svg>
+          <div class="gauge__num">${pct}%</div>
+        </div>
+        <div class="muted">${correct} из ${total} верно</div>
+        <div class="grade">${grade}</div>
+      </div>
+      <h2>Разбор по темам</h2>
+      <div class="themes">
+        ${state.selected.map((t) => {
+          const r = byTheme[t];
+          const ratio = r.n ? r.ok / r.n : 1;
+          const cls = ratio === 1 ? "" : ratio >= 0.5 ? "mid" : "weak";
+          return `<div class="theme-row ${cls}">
+            <div class="theme-row__head"><span>${ICONS[t]}${THEMES[t]}</span><span>${r.ok} / ${r.n}</span></div>
+            <div class="bar"><span style="width:${Math.round(ratio * 100)}%"></span></div>
+          </div>`;
+        }).join("")}
+      </div>
+      <h2>${weakThemes.length ? "Над чем поработать" : "Так держать"}</h2>
+      <ul class="advice">
+        ${advice.map((a, i) => `<li><span class="n">${i + 1}</span><span><b>${a.t ? THEMES[a.t] : "Общий совет"}:</b> ${esc(a.text)}</span></li>`).join("")}
+      </ul>
+      <div class="result-actions">
+        <button class="btn" id="restart">Пройти заново</button>
+        <button class="btn btn--ghost" id="reselect">Сменить темы</button>
+        <button class="btn btn--ghost" onclick="window.print()">Печать</button>
+      </div>
+      <div class="best muted small">Лучший результат в этом браузере: <b>${best}</b> из ${total}</div>
+    </div>
+  `;
+  document.getElementById("restart").addEventListener("click", () => {
+    state.started = true; state.idx = 0; state.answers = []; state.locked = false;
+    state.questions = buildQuestions();
+    render(); window.scrollTo({ top: 0, behavior: "auto" });
+  });
+  document.getElementById("reselect").addEventListener("click", () => {
+    state.started = false; state.idx = 0; state.answers = []; state.locked = false;
+    render(); window.scrollTo({ top: 0, behavior: "auto" });
+  });
+}
+
+render();
+
+</script>
+</body>
+</html>
