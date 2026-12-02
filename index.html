@@ -1007,7 +1007,7 @@ const SKEY = "cyberdose-session";
 
 function saveSession() {
   try {
-    localStorage.setItem(SKEY, JSON.stringify({
+    sessionStorage.setItem(SKEY, JSON.stringify({
       selected: state.selected,
       count: state.count,
       mode: state.mode,
@@ -1023,7 +1023,7 @@ function saveSession() {
 
 function loadSession() {
   try {
-    const raw = localStorage.getItem(SKEY);
+    const raw = sessionStorage.getItem(SKEY);
     if (!raw) return;
     const s = JSON.parse(raw);
     if (!s) return;
