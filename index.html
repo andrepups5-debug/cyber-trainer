@@ -18,9 +18,7 @@ body {
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background:
-    radial-gradient(70rem 40rem at 50% -12%, rgba(255,46,63,0.10), transparent 60%),
-    radial-gradient(50rem 30rem at 100% 110%, rgba(255,46,63,0.06), transparent 60%);
+  background: linear-gradient(180deg, #0a0e15 0%, #07090d 100%);
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -29,7 +27,7 @@ body::after {
 .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
 .card {
   position: relative;
-  background: linear-gradient(180deg, #111722, #0d1219);
+  background: #0d1219;
   border: 1px solid #232c3a; border-left: 3px solid #ff2e3f;
   padding: 32px 28px;
 }
@@ -172,6 +170,7 @@ h2 { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size
   .countrow input { width: 96px; padding: 10px 12px; background: #0d1219; border: 1px solid #232c3a; color: #e4e8ee; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 16px; font-weight: 700; }
   .countrow input:focus { outline: none; border-color: #ff2e3f; }
   .countrow__hint { font-size: 13px; color: #93a0b0; }
+  .privacy { margin: 14px 0 0; font-size: 13px; color: #93a0b0; }
 </style>
 </head>
 <body>
@@ -1034,6 +1033,7 @@ function renderStart() {
         <span class="countrow__hint">доступно ${selCount * 15}</span>
       </div>
       <button class="btn" id="start" ${selCount ? "" : "disabled"}>Начать · ${Math.min(state.count, selCount * 15)} вопросов</button>
+      <p class="privacy">Все данные остаются в браузере (localStorage) — на сервер ничего не отправляется.</p>
     </div>
   `;
   document.querySelectorAll(".theme-toggle").forEach((b) => b.addEventListener("click", () => toggleTheme(b.dataset.theme)));
