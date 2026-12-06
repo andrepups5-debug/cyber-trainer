@@ -1261,6 +1261,7 @@ function renderResult() {
   const correct = state.answers.filter((a) => a.correct).length;
   const pct = Math.round((correct / total) * 100);
   const isExam = state.stage === "exam";
+  const passed = pct >= 70;
   const byTheme = {};
   for (const t of state.selected) byTheme[t] = { ok: 0, n: 0 };
   for (const a of state.answers) { byTheme[a.theme].n += 1; if (a.correct) byTheme[a.theme].ok += 1; }
@@ -1322,7 +1323,7 @@ function renderResult() {
           }).join("")}
         </div>
       ` : `
-        <p class="lead" style="text-align:center">Разбор был после каждого вопроса. Ошибки разобраны — можно переходить к экзамену.</p>
+        <p class="lead" style="text-align:center">${passed ? "Разбор был после каждого вопроса. Ты набрал " + pct + "% — допуск к экзамену получен." : "Для допуска к экзамену нужно 70% и выше (у тебя " + pct + "%). Вернись к теории или повтори тренировку."}</p>
       `}
 
       <div class="result-actions">
@@ -1332,7 +1333,7 @@ function renderResult() {
           <button class="btn btn--ghost" id="reselect">Сменить темы</button>
           <button class="btn btn--ghost" onclick="window.print()">Печать</button>
         ` : `
-          <button class="btn" id="toExam">К экзамену →</button>
+          ${passed ? `<button class="btn" id="toExam">К экзамену →</button>` : `<button class="btn" id="backToTheory">← К теории</button>`}
           <button class="btn btn--ghost" id="restartTrain">Пройти тренировку заново</button>
         `}
       </div>
@@ -1358,9 +1359,16 @@ function renderResult() {
       saveSession(); render(); window.scrollTo({ top: 0, behavior: "auto" });
     });
   } else {
-    document.getElementById("toExam").addEventListener("click", () => {
+    const toExam = document.getElementById("toExam");
+    if (toExam) toExam.addEventListener("click", () => {
       state.stage = "exam";
       state.questions = buildQuestions();
+      state.idx = 0; state.answers = []; state.locked = false;
+      saveSession(); render(); window.scrollTo({ top: 0, behavior: "auto" });
+    });
+    const backToTheory = document.getElementById("backToTheory");
+    if (backToTheory) backToTheory.addEventListener("click", () => {
+      state.stage = "theory";
       state.idx = 0; state.answers = []; state.locked = false;
       saveSession(); render(); window.scrollTo({ top: 0, behavior: "auto" });
     });
